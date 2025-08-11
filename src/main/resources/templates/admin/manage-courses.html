@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head}">
+    <title>Quản lý khóa học - Brainio</title>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <link rel="stylesheet" th:href="@{/css/course-management.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav th:replace="~{layout/base :: nav}"></nav>
+    
+    <div class="container-fluid mt-4">
+        <!-- Enhanced Header Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="course-header-hero">
+                    <div class="course-header-content">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 80px; height: 80px; margin-right: 24px; filter: drop-shadow(0 8px 24px rgba(255, 255, 255, 0.4));">
+                                <div>
+                                    <h1 class="course-header-title">
+                                        <i class="fas fa-graduation-cap me-3"></i> 
+                                        Quản lý khóa học
+                                    </h1>
+                                    <p class="course-header-subtitle">
+                                        Quản lý toàn bộ khóa học và nội dung học tập một cách khoa học
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <button class="btn btn-modern primary" data-bs-toggle="modal" data-bs-target="#createCourseModal">
+                                    <i class="fas fa-plus me-2"></i> 
+                                    Tạo khóa học mới
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stats-card-modern">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                        <h3 class="stats-number-modern mb-0" id="totalCourses">0</h3>
+                        <p class="stats-label-modern mb-0">Tổng khóa học</p>
+                    </div>
+                    <i class="fas fa-graduation-cap stats-icon-modern"></i>
+                </div>
+            </div>
+            
+            <div class="stats-card-modern success">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                        <h3 class="stats-number-modern mb-0" id="activeCourses">0</h3>
+                        <p class="stats-label-modern mb-0">Khóa học hoạt động</p>
+                    </div>
+                    <i class="fas fa-play-circle stats-icon-modern"></i>
+                </div>
+            </div>
+            
+            <div class="stats-card-modern warning">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                        <h3 class="stats-number-modern mb-0" id="draftCourses">0</h3>
+                        <p class="stats-label-modern mb-0">Khóa học nháp</p>
+                    </div>
+                    <i class="fas fa-edit stats-icon-modern"></i>
+                </div>
+            </div>
+            
+            <div class="stats-card-modern info">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                        <h3 class="stats-number-modern mb-0" id="totalLessons">0</h3>
+                        <p class="stats-label-modern mb-0">Tổng bài học</p>
+                    </div>
+                    <i class="fas fa-book stats-icon-modern"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Search and Filters -->
+        <div class="search-filter-section">
+                        <div class="row align-items-center">
+                            <div class="col-lg-4 mb-3 mb-lg-0">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent border-0">
+                                        <i class="fas fa-search text-muted"></i>
+                                    </span>
+                        <input type="text" class="form-control search-box-modern" id="searchInput" placeholder="🔍 Tìm kiếm khóa học...">
+                                </div>
+                            </div>
+                            <div class="col-lg-8">
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">
+                            <i class="fas fa-th-large me-2"></i>Tất cả
+                        </button>
+                        <button class="filter-tab" data-filter="active">
+                            <i class="fas fa-play me-2"></i>Hoạt động
+                        </button>
+                        <button class="filter-tab" data-filter="draft">
+                            <i class="fas fa-edit me-2"></i>Nháp
+                        </button>
+                        <button class="filter-tab" data-filter="archived">
+                            <i class="fas fa-archive me-2"></i>Lưu trữ
+                        </button>
+                        <button class="filter-tab" data-filter="beginner">
+                            <i class="fas fa-star me-2"></i>Cơ bản
+                        </button>
+                        <button class="filter-tab" data-filter="intermediate">
+                            <i class="fas fa-star-half-alt me-2"></i>Trung cấp
+                        </button>
+                        <button class="filter-tab" data-filter="advanced">
+                            <i class="fas fa-star me-2"></i>Nâng cao
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Enhanced Courses List -->
+        <div class="row">
+            <div class="col-12">
+                <div class="course-list-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list me-2"></i> 
+                            Danh sách khóa học
+                        </h5>
+                            <div class="d-flex align-items-center">
+                            <select class="form-select sort-select-modern me-3" id="sortSelect">
+                                <option value="name">
+                                    <i class="fas fa-sort-alpha-down"></i> Sắp xếp theo tên
+                                </option>
+                                <option value="difficulty">
+                                    <i class="fas fa-sort-numeric-down"></i> Sắp xếp theo độ khó
+                                </option>
+                                <option value="status">
+                                    <i class="fas fa-sort"></i> Sắp xếp theo trạng thái
+                                </option>
+                                <option value="created">
+                                    <i class="fas fa-calendar"></i> Sắp xếp theo ngày tạo
+                                </option>
+                                <option value="popularity">
+                                    <i class="fas fa-fire"></i> Sắp xếp theo độ phổ biến
+                                </option>
+                                </select>
+                            <span class="text-muted">
+                                <i class="fas fa-eye me-1"></i>
+                                Hiển thị <span id="showingCount" class="fw-bold">0</span> / <span id="totalCount" class="fw-bold">0</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                        <div id="coursesList">
+                            <!-- Courses will be loaded here -->
+                        </div>
+                        
+                <!-- Enhanced Loading State -->
+                        <div id="loadingState" style="display: none;">
+                            <div class="text-center">
+                        <div class="skeleton" style="height: 250px; border-radius: 1.5rem; margin: 1.5rem 0;"></div>
+                        <div class="skeleton" style="height: 250px; border-radius: 1.5rem; margin: 1.5rem 0;"></div>
+                        <div class="skeleton" style="height: 250px; border-radius: 1.5rem; margin: 1.5rem 0;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Create Course Modal -->
+    <div class="modal fade" id="createCourseModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus me-2"></i> 
+                        Tạo khóa học mới
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createCourseForm">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label">Tên khóa học *</label>
+                                <input type="text" class="form-control form-control-custom" name="title" required 
+                                       placeholder="Nhập tên khóa học...">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Mã khóa học *</label>
+                                <input type="text" class="form-control form-control-custom" name="code" required 
+                                       placeholder="VD: ENG101">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Độ khó *</label>
+                                <select class="form-select form-control-custom" name="difficulty" required>
+                                    <option value="">Chọn độ khó</option>
+                                    <option value="BEGINNER">Cơ bản</option>
+                                    <option value="INTERMEDIATE">Trung cấp</option>
+                                    <option value="ADVANCED">Nâng cao</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Trạng thái</label>
+                                <select class="form-select form-control-custom" name="status">
+                                    <option value="ACTIVE">Hoạt động</option>
+                                    <option value="DRAFT">Nháp</option>
+                                    <option value="ARCHIVED">Lưu trữ</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả *</label>
+                            <textarea class="form-control form-control-custom" name="description" rows="4" required 
+                                      placeholder="Mô tả chi tiết về khóa học..."></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Thời lượng ước tính (giờ)</label>
+                                <input type="number" class="form-control form-control-custom" name="estimatedHours" min="1" 
+                                       placeholder="VD: 40">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Số bài học</label>
+                                <input type="number" class="form-control form-control-custom" name="lessonCount" min="1" 
+                                       placeholder="VD: 20">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">URL hình ảnh</label>
+                            <input type="url" class="form-control form-control-custom" name="imageUrl" 
+                                   placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">
+                                <i class="fas fa-times me-2"></i>Hủy
+                            </button>
+                            <button type="submit" class="btn btn-modern success">
+                                <i class="fas fa-save me-2"></i>Tạo khóa học
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Edit Course Modal -->
+    <div class="modal fade" id="editCourseModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit me-2"></i> 
+                        Chỉnh sửa khóa học
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editCourseForm">
+                        <input type="hidden" name="courseId" id="editCourseId">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label">Tên khóa học *</label>
+                                <input type="text" class="form-control form-control-custom" name="title" id="editTitle" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Mã khóa học *</label>
+                                <input type="text" class="form-control form-control-custom" name="code" id="editCode" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Độ khó *</label>
+                                <select class="form-select form-control-custom" name="difficulty" id="editDifficulty" required>
+                                    <option value="BEGINNER">Cơ bản</option>
+                                    <option value="INTERMEDIATE">Trung cấp</option>
+                                    <option value="ADVANCED">Nâng cao</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Trạng thái</label>
+                                <select class="form-select form-control-custom" name="status" id="editStatus">
+                                    <option value="ACTIVE">Hoạt động</option>
+                                    <option value="DRAFT">Nháp</option>
+                                    <option value="ARCHIVED">Lưu trữ</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả *</label>
+                            <textarea class="form-control form-control-custom" name="description" id="editDescription" rows="4" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Thời lượng ước tính (giờ)</label>
+                                <input type="number" class="form-control form-control-custom" name="estimatedHours" id="editEstimatedHours" min="1">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Số bài học</label>
+                                <input type="number" class="form-control form-control-custom" name="lessonCount" id="editLessonCount" min="1">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">URL hình ảnh</label>
+                            <input type="url" class="form-control form-control-custom" name="imageUrl" id="editImageUrl">
+                        </div>
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">
+                                <i class="fas fa-times me-2"></i>Hủy
+                            </button>
+                            <button type="submit" class="btn btn-modern success">
+                                <i class="fas fa-save me-2"></i>Cập nhật
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteCourseModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i> 
+                        Xác nhận xóa
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Bạn có chắc chắn muốn xóa khóa học "<strong id="deleteCourseName"></strong>"?</p>
+                    <p class="text-muted small mt-2">Hành động này không thể hoàn tác.</p>
+                            </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Hủy
+                                    </button>
+                    <button type="button" class="btn btn-modern danger" id="confirmDelete">
+                        <i class="fas fa-trash me-2"></i>Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+    <script th:src="@{/js/course-management.js}"></script>
+</body>
+</html> 

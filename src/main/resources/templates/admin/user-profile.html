@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ sơ người dùng - Brainio</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="/" data-aos="fade-right">
+                <img src="/image/mascot.png" alt="Brainio Mascot" class="me-2" style="width: 35px; height: 35px;">
+                Brainio
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item" data-aos="fade-down" data-aos-delay="100">
+                        <a class="nav-link" href="/admin/dashboard">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item" data-aos="fade-down" data-aos-delay="200">
+                        <a class="nav-link active" href="/admin/accounts">
+                            <i class="fas fa-users-cog me-1"></i>Quản lý tài khoản
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="d-flex align-items-center">
+                    <!-- User Menu -->
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-2"></i>
+                            <span th:text="${currentUser.firstName + ' ' + currentUser.lastName}">Admin</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/profile"><i class="fas fa-user me-2"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form th:action="@{/logout}" method="post" style="display: inline;">
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header mb-4" data-aos="fade-up">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <h1 class="h2 mb-2">
+                                    <i class="fas fa-user-circle text-primary me-3"></i>
+                                    Hồ sơ người dùng
+                                </h1>
+                                <p class="text-muted mb-0">Xem thông tin chi tiết về tài khoản</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <a href="/admin/accounts" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left me-2"></i>Quay lại
+                        </a>
+                        <a th:if="${currentUser.role.name() == 'SYSTEM_ADMIN' and profileUser.role.name() != 'SYSTEM_ADMIN'}" 
+                           th:href="@{/admin/accounts/{id}/edit(id=${profileUser.id})}" class="btn btn-warning ms-2">
+                            <i class="fas fa-edit me-2"></i>Chỉnh sửa
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Profile Card -->
+            <div class="row" data-aos="fade-up" data-aos-delay="200">
+                <div class="col-lg-4">
+                    <!-- Profile Info Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-user me-2"></i>Thông tin cơ bản
+                            </h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="avatar-placeholder mb-3">
+                                <i class="fas fa-user-circle" style="font-size: 4rem; color: #06B6D4;"></i>
+                            </div>
+                            <h4 th:text="${profileUser.firstName + ' ' + profileUser.lastName}">User Name</h4>
+                            <p class="text-muted" th:text="${profileUser.email}">user@email.com</p>
+                            <span class="badge" th:class="${profileUser.role.name() == 'STUDENT' ? 'bg-success' : 
+                                                          profileUser.role.name() == 'STUDENT_MANAGER' ? 'bg-primary' : 
+                                                          profileUser.role.name() == 'LESSON_MANAGER' ? 'bg-warning' : 'bg-danger'}"
+                                  th:text="${profileUser.role.name() == 'STUDENT' ? 'Người học' : 
+                                          profileUser.role.name() == 'STUDENT_MANAGER' ? 'Quản lý người học' :
+                                          profileUser.role.name() == 'LESSON_MANAGER' ? 'Quản lý bài học' : 'Quản lý hệ thống'}">
+                                Role
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Account Status Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-shield-alt me-2"></i>Trạng thái tài khoản
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span><i class="fas fa-circle me-2"></i>Trạng thái:</span>
+                                <span class="badge" th:class="${profileUser.isActive ? 'bg-success' : 'bg-danger'}"
+                                      th:text="${profileUser.isActive ? 'Hoạt động' : 'Bị khóa'}">Status</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span><i class="fas fa-envelope me-2"></i>Email xác thực:</span>
+                                <span class="badge" th:class="${profileUser.emailVerified ? 'bg-success' : 'bg-warning'}"
+                                      th:text="${profileUser.emailVerified ? 'Đã xác thực' : 'Chưa xác thực'}">Verified</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span><i class="fas fa-calendar me-2"></i>Ngày tạo:</span>
+                                <span th:text="${#temporals.format(profileUser.createdAt, 'dd/MM/yyyy')}">Date</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <!-- Statistics Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-bar me-2"></i>Thống kê học tập
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <div class="stats-item">
+                                        <i class="fas fa-star text-warning" style="font-size: 2rem;"></i>
+                                        <h3 class="mt-2" th:text="${profileUser.totalPoints ?: 0}">0</h3>
+                                        <p class="text-muted">Điểm số</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <div class="stats-item">
+                                        <i class="fas fa-fire text-danger" style="font-size: 2rem;"></i>
+                                        <h3 class="mt-2" th:text="${profileUser.currentStreak ?: 0}">0</h3>
+                                        <p class="text-muted">Streak hiện tại</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <div class="stats-item">
+                                        <i class="fas fa-fire-alt text-orange" style="font-size: 2rem;"></i>
+                                        <h3 class="mt-2" th:text="${profileUser.maxStreak ?: 0}">0</h3>
+                                        <p class="text-muted">Streak cao nhất</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Information Card -->
+                    <div class="card">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-info-circle me-2"></i>Thông tin chi tiết
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong><i class="fas fa-at me-2"></i>Username:</strong></td>
+                                            <td th:text="${profileUser.username}">username</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong><i class="fas fa-user me-2"></i>Họ:</strong></td>
+                                            <td th:text="${profileUser.firstName}">First Name</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong><i class="fas fa-user me-2"></i>Tên:</strong></td>
+                                            <td th:text="${profileUser.lastName}">Last Name</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong><i class="fas fa-envelope me-2"></i>Email:</strong></td>
+                                            <td th:text="${profileUser.email}">email@example.com</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong><i class="fas fa-calendar-plus me-2"></i>Ngày tạo:</strong></td>
+                                            <td th:text="${#temporals.format(profileUser.createdAt, 'dd/MM/yyyy HH:mm')}">Date</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong><i class="fas fa-calendar-check me-2"></i>Cập nhật lần cuối:</strong></td>
+                                            <td th:text="${#temporals.format(profileUser.updatedAt, 'dd/MM/yyyy HH:mm')}">Date</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong><i class="fas fa-clock me-2"></i>Đăng nhập cuối:</strong></td>
+                                            <td th:text="${profileUser.lastLoginDate != null ? #temporals.format(profileUser.lastLoginDate, 'dd/MM/yyyy HH:mm') : 'Chưa đăng nhập'}">Last Login</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong><i class="fas fa-user-tag me-2"></i>Vai trò:</strong></td>
+                                            <td>
+                                                <span class="badge" th:class="${profileUser.role.name() == 'STUDENT' ? 'bg-success' : 
+                                                                          profileUser.role.name() == 'STUDENT_MANAGER' ? 'bg-primary' : 
+                                                                          profileUser.role.name() == 'LESSON_MANAGER' ? 'bg-warning' : 'bg-danger'}"
+                                                      th:text="${profileUser.role.name() == 'STUDENT' ? 'Người học' : 
+                                                              profileUser.role.name() == 'STUDENT_MANAGER' ? 'Quản lý người học' :
+                                                              profileUser.role.name() == 'LESSON_MANAGER' ? 'Quản lý bài học' : 'Quản lý hệ thống'}">
+                                                    Role
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS Animation -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Custom JS -->
+    <script src="/js/app.js"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+    </script>
+    
+    <style>
+        /* Modern Card Design */
+        .card {
+            border: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card-header {
+            border-radius: 20px 20px 0 0 !important;
+            border: none;
+            padding: 25px 30px;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 30px;
+        }
+        
+        /* Enhanced Stats Items */
+        .stats-item {
+            padding: 25px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            transition: all 0.3s ease;
+            border: 1px solid #e9ecef;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stats-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .stats-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+        
+        .stats-item:hover::before {
+            opacity: 1;
+        }
+        
+        .stats-item i {
+            transition: all 0.3s ease;
+        }
+        
+        .stats-item:hover i {
+            transform: scale(1.2);
+        }
+        
+        /* Improved Table Design */
+        .table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .table td {
+            padding: 15px 0;
+            border: none;
+            vertical-align: middle;
+        }
+        
+        .table td strong {
+            color: #495057;
+            font-weight: 600;
+        }
+        
+        /* Enhanced Badges */
+        .badge {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 20px;
+        }
+        
+        /* Avatar Enhancement */
+        .avatar-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .avatar-placeholder i {
+            font-size: 3rem !important;
+            color: white !important;
+        }
+        
+        /* Page Header Enhancement */
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 0;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .page-header h1 {
+            color: white;
+            font-weight: 700;
+        }
+        
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* Button Enhancements */
+        .btn {
+            border-radius: 12px;
+            font-weight: 500;
+            padding: 12px 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Navigation Enhancement */
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Responsive Improvements */
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 20px;
+            }
+            
+            .stats-item {
+                padding: 20px;
+                margin-bottom: 15px;
+            }
+            
+            .page-header {
+                padding: 30px 0;
+            }
+        }
+    </style>
+</body>
+</html> 

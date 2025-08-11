@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head}">
+    <title>Quản lý bài học - Brainio</title>
+</head>
+<body>
+    <nav th:replace="~{layout/base :: nav}"></nav>
+    
+    <div class="container-fluid mt-4">
+        <!-- Header Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 20px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 60px; height: 60px; margin-right: 20px; filter: drop-shadow(0 4px 12px rgba(255, 255, 255, 0.3));">
+                                <div>
+                                    <h2><i class="fas fa-book-open"></i> Quản lý bài học</h2>
+                                    <p class="mb-0 opacity-75">Tạo, chỉnh sửa và quản lý các bài học trong hệ thống</p>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <button class="btn btn-light btn-lg" onclick="addNewLesson()">
+                                    <i class="fas fa-plus"></i> Thêm bài học mới
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label class="form-label">Khóa học</label>
+                                <select class="form-select" id="courseFilter">
+                                    <option value="">Tất cả khóa học</option>
+                                    <option value="1">Tiếng Anh cơ bản</option>
+                                    <option value="2">Tiếng Anh nâng cao</option>
+                                    <option value="3">Tiếng Nhật cơ bản</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Loại bài học</label>
+                                <select class="form-select" id="typeFilter">
+                                    <option value="">Tất cả loại</option>
+                                    <option value="VOCABULARY">Từ vựng</option>
+                                    <option value="GRAMMAR">Ngữ pháp</option>
+                                    <option value="LISTENING">Nghe hiểu</option>
+                                    <option value="SPEAKING">Nói</option>
+                                    <option value="READING">Đọc hiểu</option>
+                                    <option value="WRITING">Viết</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Trạng thái</label>
+                                <select class="form-select" id="statusFilter">
+                                    <option value="">Tất cả trạng thái</option>
+                                    <option value="true">Hoạt động</option>
+                                    <option value="false">Không hoạt động</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Tìm kiếm</label>
+                                <input type="text" class="form-control" id="searchLesson" placeholder="Tìm kiếm bài học...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lessons Table -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-list"></i> Danh sách bài học</h5>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-secondary btn-sm" onclick="exportLessons()">
+                                <i class="fas fa-download"></i> Xuất dữ liệu
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm" onclick="bulkEdit()">
+                                <i class="fas fa-edit"></i> Chỉnh sửa hàng loạt
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <input type="checkbox" class="form-check-input" id="selectAll">
+                                        </th>
+                                        <th>Bài học</th>
+                                        <th>Khóa học</th>
+                                        <th>Loại</th>
+                                        <th>Thứ tự</th>
+                                        <th>Trạng thái</th>
+                                        <th>Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lessonsTableBody">
+                                    <!-- Lessons will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mb-4">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-primary shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                    Tổng bài học
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalLessons">0</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-book fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-success shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                    Bài học hoạt động
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="activeLessons">0</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-info shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                    Bài học mới tháng này
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="newLessons">0</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-plus-circle fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-warning shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                    Cần xem xét
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800" id="pendingLessons">0</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-clock fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Lesson Modal -->
+    <div class="modal fade" id="lessonModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="lessonModalTitle">Thêm bài học mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="lessonForm">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label class="form-label">Tiêu đề bài học</label>
+                                    <input type="text" class="form-control" id="lessonTitle" required>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Khóa học</label>
+                                    <select class="form-select" id="lessonCourse" required>
+                                        <option value="">Chọn khóa học</option>
+                                        <option value="1">Tiếng Anh cơ bản</option>
+                                        <option value="2">Tiếng Anh nâng cao</option>
+                                        <option value="3">Tiếng Nhật cơ bản</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Loại bài học</label>
+                                    <select class="form-select" id="lessonType" required>
+                                        <option value="">Chọn loại</option>
+                                        <option value="VOCABULARY">Từ vựng</option>
+                                        <option value="GRAMMAR">Ngữ pháp</option>
+                                        <option value="LISTENING">Nghe hiểu</option>
+                                        <option value="SPEAKING">Nói</option>
+                                        <option value="READING">Đọc hiểu</option>
+                                        <option value="WRITING">Viết</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Thứ tự trong khóa học</label>
+                                    <input type="number" class="form-control" id="lessonOrder" min="1" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả</label>
+                            <textarea class="form-control" id="lessonDescription" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Nội dung bài học</label>
+                            <textarea class="form-control" id="lessonContent" rows="8" placeholder="Nhập nội dung bài học..."></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Hình ảnh</label>
+                                    <input type="file" class="form-control" id="lessonImage" accept="image/*">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="lessonActive" checked>
+                                        <label class="form-check-label">Bài học hoạt động</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" onclick="saveLesson()">Lưu bài học</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+    
+    <script>
+        // Sample lesson data
+        const lessons = [
+            { id: 1, title: 'Chào hỏi cơ bản', course: 'Tiếng Anh cơ bản', type: 'VOCABULARY', order: 1, status: true },
+            { id: 2, title: 'Đại từ nhân xưng', course: 'Tiếng Anh cơ bản', type: 'GRAMMAR', order: 2, status: true },
+            { id: 3, title: 'Số đếm 1-10', course: 'Tiếng Anh cơ bản', type: 'VOCABULARY', order: 3, status: true },
+            { id: 4, title: 'Động từ "to be"', course: 'Tiếng Anh cơ bản', type: 'GRAMMAR', order: 4, status: false },
+            { id: 5, title: 'Màu sắc', course: 'Tiếng Anh cơ bản', type: 'VOCABULARY', order: 5, status: true }
+        ];
+
+        // Load lessons
+        function loadLessons() {
+            const tableBody = document.getElementById('lessonsTableBody');
+            tableBody.innerHTML = lessons.map(lesson => `
+                <tr>
+                    <td>
+                        <input type="checkbox" class="form-check-input lesson-checkbox" value="${lesson.id}">
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                <span class="text-white fw-bold">${lesson.title.charAt(0)}</span>
+                            </div>
+                            <div>
+                                <div class="fw-bold">${lesson.title}</div>
+                                <small class="text-muted">ID: ${lesson.id}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${lesson.course}</td>
+                    <td>
+                        <span class="badge bg-info">${lesson.type}</span>
+                    </td>
+                    <td>${lesson.order}</td>
+                    <td>
+                        <span class="badge ${lesson.status ? 'bg-success' : 'bg-secondary'}">
+                            ${lesson.status ? 'Hoạt động' : 'Không hoạt động'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="editLesson(${lesson.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-outline-info" onclick="viewLessonDetails(${lesson.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="toggleLessonStatus(${lesson.id})">
+                                <i class="fas fa-toggle-on"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteLesson(${lesson.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            updateStats();
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalLessons').textContent = lessons.length;
+            document.getElementById('activeLessons').textContent = lessons.filter(l => l.status).length;
+            document.getElementById('newLessons').textContent = Math.floor(Math.random() * 5) + 2;
+            document.getElementById('pendingLessons').textContent = lessons.filter(l => !l.status).length;
+        }
+
+        // Filter lessons
+        function filterLessons() {
+            const courseFilter = document.getElementById('courseFilter').value;
+            const typeFilter = document.getElementById('typeFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const searchTerm = document.getElementById('searchLesson').value.toLowerCase();
+
+            const filteredLessons = lessons.filter(lesson => {
+                const courseMatch = !courseFilter || lesson.course.includes(courseFilter);
+                const typeMatch = !typeFilter || lesson.type === typeFilter;
+                const statusMatch = statusFilter === '' || lesson.status.toString() === statusFilter;
+                const searchMatch = lesson.title.toLowerCase().includes(searchTerm);
+
+                return courseMatch && typeMatch && statusMatch && searchMatch;
+            });
+
+            displayFilteredLessons(filteredLessons);
+        }
+
+        // Display filtered lessons
+        function displayFilteredLessons(filteredLessons) {
+            const tableBody = document.getElementById('lessonsTableBody');
+            tableBody.innerHTML = filteredLessons.map(lesson => `
+                <tr>
+                    <td>
+                        <input type="checkbox" class="form-check-input lesson-checkbox" value="${lesson.id}">
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                <span class="text-white fw-bold">${lesson.title.charAt(0)}</span>
+                            </div>
+                            <div>
+                                <div class="fw-bold">${lesson.title}</div>
+                                <small class="text-muted">ID: ${lesson.id}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${lesson.course}</td>
+                    <td>
+                        <span class="badge bg-info">${lesson.type}</span>
+                    </td>
+                    <td>${lesson.order}</td>
+                    <td>
+                        <span class="badge ${lesson.status ? 'bg-success' : 'bg-secondary'}">
+                            ${lesson.status ? 'Hoạt động' : 'Không hoạt động'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="editLesson(${lesson.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-outline-info" onclick="viewLessonDetails(${lesson.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-warning" onclick="toggleLessonStatus(${lesson.id})">
+                                <i class="fas fa-toggle-on"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteLesson(${lesson.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Lesson management functions
+        function addNewLesson() {
+            document.getElementById('lessonModalTitle').textContent = 'Thêm bài học mới';
+            document.getElementById('lessonForm').reset();
+            new bootstrap.Modal(document.getElementById('lessonModal')).show();
+        }
+
+        function editLesson(id) {
+            const lesson = lessons.find(l => l.id === id);
+            if (lesson) {
+                document.getElementById('lessonModalTitle').textContent = 'Chỉnh sửa bài học';
+                document.getElementById('lessonTitle').value = lesson.title;
+                document.getElementById('lessonCourse').value = lesson.course;
+                document.getElementById('lessonType').value = lesson.type;
+                document.getElementById('lessonOrder').value = lesson.order;
+                document.getElementById('lessonActive').checked = lesson.status;
+                new bootstrap.Modal(document.getElementById('lessonModal')).show();
+            }
+        }
+
+        function viewLessonDetails(id) {
+            const lesson = lessons.find(l => l.id === id);
+            if (lesson) {
+                alert(`Chi tiết bài học: ${lesson.title}\nKhóa học: ${lesson.course}\nLoại: ${lesson.type}`);
+            }
+        }
+
+        function toggleLessonStatus(id) {
+            const lesson = lessons.find(l => l.id === id);
+            if (lesson) {
+                lesson.status = !lesson.status;
+                loadLessons();
+            }
+        }
+
+        function deleteLesson(id) {
+            if (confirm('Bạn có chắc muốn xóa bài học này?')) {
+                const index = lessons.findIndex(l => l.id === id);
+                if (index > -1) {
+                    lessons.splice(index, 1);
+                    loadLessons();
+                }
+            }
+        }
+
+        function saveLesson() {
+            // Save lesson logic
+            alert('Đã lưu bài học thành công!');
+            bootstrap.Modal.getInstance(document.getElementById('lessonModal')).hide();
+            loadLessons();
+        }
+
+        // Utility functions
+        function exportLessons() {
+            alert('Xuất dữ liệu bài học...');
+        }
+
+        function bulkEdit() {
+            const selectedLessons = document.querySelectorAll('.lesson-checkbox:checked');
+            if (selectedLessons.length === 0) {
+                alert('Vui lòng chọn ít nhất một bài học để chỉnh sửa');
+                return;
+            }
+            alert(`Chỉnh sửa hàng loạt ${selectedLessons.length} bài học...`);
+        }
+
+        // Select all functionality
+        document.getElementById('selectAll').addEventListener('change', function(e) {
+            const checkboxes = document.querySelectorAll('.lesson-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = e.target.checked;
+            });
+        });
+
+        // Filter event listeners
+        document.getElementById('courseFilter').addEventListener('change', filterLessons);
+        document.getElementById('typeFilter').addEventListener('change', filterLessons);
+        document.getElementById('statusFilter').addEventListener('change', filterLessons);
+        document.getElementById('searchLesson').addEventListener('input', filterLessons);
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLessons();
+        });
+    </script>
+</body>
+</html>

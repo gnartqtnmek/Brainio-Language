@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điều khoản sử dụng - Brainio</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #00D9FF;
+            --secondary-color: #667EEA;
+            --accent-color: #FF6B6B;
+            --dark-color: #2D3748;
+            --light-color: #F7FAFC;
+        }
+        
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            color: var(--dark-color);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: var(--primary-color) !important;
+        }
+        
+        .content-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3rem;
+            margin: 2rem auto;
+            max-width: 900px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+        }
+        
+        .subsection-title {
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .back-btn {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            color: white;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1) 0%, rgba(102, 126, 234, 0.1) 100%);
+            border-left: 4px solid var(--primary-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="/image/icon.png" alt="Brainio" width="40" height="40">
+                Brainio
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Trang chủ</a>
+                <a class="nav-link" href="/about">Giới thiệu</a>
+                <a class="nav-link" href="/contact">Liên hệ</a>
+                <a class="nav-link" href="/login">Đăng nhập</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="content-container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="section-title">Điều khoản sử dụng</h1>
+                <a href="/" class="btn back-btn">
+                    <i class="fas fa-arrow-left me-2"></i>Quay lại
+                </a>
+            </div>
+            
+            <p class="lead mb-4">
+                Cập nhật lần cuối: <strong>10/08/2025</strong>
+            </p>
+            
+            <div class="highlight-box">
+                <p class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Lưu ý quan trọng:</strong> Bằng việc sử dụng dịch vụ Brainio, bạn đồng ý tuân thủ các điều khoản sử dụng này. 
+                    Nếu bạn không đồng ý với bất kỳ điều khoản nào, vui lòng không sử dụng dịch vụ.
+                </p>
+            </div>
+            
+            <div class="mb-4">
+                <h2 class="subsection-title">1. Định nghĩa</h2>
+                <ul>
+                    <li><strong>"Dịch vụ":</strong> Nền tảng học tập ngôn ngữ Brainio</li>
+                    <li><strong>"Người dùng":</strong> Cá nhân hoặc tổ chức sử dụng dịch vụ</li>
+                    <li><strong>"Nội dung":</strong> Tất cả tài liệu, bài học, bài tập trên nền tảng</li>
+                    <li><strong>"Tài khoản":</strong> Thông tin đăng nhập và dữ liệu cá nhân của người dùng</li>
+                </ul>
+            </div>
+            
+            <div class="mb-4">
+                <h2 class="subsection-title">2. Điều kiện sử dụng</h2>
+                <p>Để sử dụng dịch vụ Brainio, bạn phải:</p>
+                <ul>
+                    <li>Đủ 13 tuổi trở lên</li>
+                    <li>Cung cấp thông tin chính xác và đầy đủ</li>
+                    <li>Chịu trách nhiệm bảo mật tài khoản</li>
+                    <li>Tuân thủ các quy định pháp luật hiện hành</li>
+                    <li>Không sử dụng dịch vụ cho mục đích bất hợp pháp</li>
+                </ul>
+            </div>
+            
+            <div class="mb-4">
+                <h2 class="subsection-title">3. Quyền và nghĩa vụ</h2>
+                <h3 class="h5 mt-3">Quyền của bạn:</h3>
+                <ul>
+                    <li>Truy cập và sử dụng tất cả tính năng cơ bản</li>
+                    <li>Học tập theo tốc độ và lịch trình của riêng mình</li>
+                    <li>Nhận hỗ trợ kỹ thuật khi cần thiết</li>
+                    <li>Đóng góp ý kiến để cải thiện dịch vụ</li>
+                </ul>
+                
+                <h3 class="h5 mt-3">Nghĩa vụ của bạn:</h3>
+                <ul>
+                    <li>Không chia sẻ tài khoản với người khác</li>
+                    <li>Không sao chép, phân phối nội dung trái phép</li>
+                    <li>Không gây quá tải hoặc làm gián đoạn dịch vụ</li>
+                    <li>Báo cáo các vi phạm hoặc lỗi phát hiện được</li>
+                </ul>
+            </div>
+            
+            <div class="mb-4">
+                <h2 class="subsection-title">4. Sở hữu trí tuệ</h2>
+                <p>Tất cả nội dung trên Brainio đều được bảo vệ bởi quyền sở hữu trí tuệ:</p>
+                <ul>
+                    <li>Bài học, bài tập, tài liệu thuộc sở hữu của Brainio</li>
+                    <li>Giao diện, logo, thương hiệu được bảo vệ</li>
+                    <li>Không được phép sao chép, phân phối, sửa đổi</li>
+                    <li>Chỉ được sử dụng cho mục đích học tập cá nhân</li>
+                </ul>
+            </div>
+            
+            <div class="mb-4">
+                <h2 class="subsection-title">5. Bảo mật và quyền riêng tư</h2>
+                <p>Chúng tôi cam kết bảo vệ thông tin của bạn:</p>
+                <ul>
+                    <li>Tuân thủ chính sách bảo mật đã công bố</li>
+                    <li>Không chia sẻ thông tin cá nhân với bên thứ ba</li>
+                    <li>Sử dụng công nghệ mã hóa để bảo vệ dữ liệu</li>
+                    <li>Chỉ thu thập thông tin cần thiết cho dịch vụ</li>
+                </ul>
+            </div>
+            
+            <div class="mb-4">
+                <h2 class="subsection-title">6. Giới hạn trách nhiệm</h2>
+                <p>Brainio không chịu trách nhiệm về:</p>
+                <ul>
+                    <li>Kết quả học tập của người dùng</li>
+                    <li>Mất mát dữ liệu do lỗi kỹ thuật</li>
+                    <li>Gián đoạn dịch vụ do lý do khách quan</li>
+                    <li>Thiệt hại gián tiếp từ việc sử dụng dịch vụ</li>
+                </ul>
+            </div>
+            
+            <div class="mb-4">
+                <h2 class="subsection-title">7. Chấm dứt dịch vụ</h2>
+                <p>Chúng tôi có thể chấm dứt hoặc tạm ngưng dịch vụ khi:</p>
+                <ul>
+                    <li>Người dùng vi phạm điều khoản sử dụng</li>
+                    <li>Phát hiện hoạt động bất hợp pháp</li>
+                    <li>Bảo trì hoặc nâng cấp hệ thống</li>
+                    <li>Lý do bảo mật hoặc kỹ thuật</li>
+                </ul>
+            </div>
+            
+            <div class="mb-4">
+                <h2 class="subsection-title">8. Thay đổi điều khoản</h2>
+                <p>Chúng tôi có thể cập nhật điều khoản sử dụng:</p>
+                <ul>
+                    <li>Thông báo trước 30 ngày khi có thay đổi lớn</li>
+                    <li>Tiếp tục sử dụng đồng nghĩa với việc chấp nhận thay đổi</li>
+                    <li>Nếu không đồng ý, bạn có thể hủy tài khoản</li>
+                    <li>Thay đổi nhỏ có thể áp dụng ngay lập tức</li>
+                </ul>
+            </div>
+            
+            <div class="mb-4">
+                <h2 class="subsection-title">9. Giải quyết tranh chấp</h2>
+                <p>Khi có tranh chấp:</p>
+                <ul>
+                    <li>Ưu tiên giải quyết thông qua đối thoại</li>
+                    <li>Liên hệ bộ phận hỗ trợ khách hàng</li>
+                    <li>Áp dụng luật pháp Việt Nam</li>
+                    <li>Giải quyết tại tòa án có thẩm quyền</li>
+                </ul>
+            </div>
+            
+            <div class="mb-4">
+                <h2 class="subsection-title">10. Liên hệ</h2>
+                <p>Mọi thắc mắc về điều khoản sử dụng, vui lòng liên hệ:</p>
+                <ul>
+                    <li><strong>Email:</strong> legal@brainio.com</li>
+                    <li><strong>Điện thoại:</strong> +84 123 456 789</li>
+                    <li><strong>Địa chỉ:</strong> 123 Đường ABC, Quận XYZ, TP.HCM</li>
+                    <li><strong>Giờ làm việc:</strong> Thứ 2 - Thứ 6, 8:00 - 17:00</li>
+                </ul>
+            </div>
+            
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>Lưu ý:</strong> Điều khoản này có hiệu lực ngay khi được đăng tải. 
+                Việc sử dụng dịch vụ sau thời điểm này đồng nghĩa với việc bạn đã đọc, hiểu và đồng ý với tất cả điều khoản.
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/base :: head">
+    <title>Về chúng tôi - Brainio</title>
+</head>
+<body>
+    <nav th:replace="layout/base :: nav"></nav>
+    
+    <div class="container mt-4">
+        <!-- Hero Section -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <h1 class="display-4 mb-4">Về Brainio</h1>
+                        <p class="lead text-muted">
+                            Nền tảng học ngoại ngữ thông minh, giúp bạn học tập hiệu quả và thú vị
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mission & Vision -->
+        <div class="row mb-5">
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-bullseye fa-3x text-primary mb-3"></i>
+                        <h4>Sứ mệnh</h4>
+                        <p class="text-muted">
+                            Chúng tôi cam kết mang đến trải nghiệm học ngoại ngữ tốt nhất, 
+                            giúp mọi người dễ dàng tiếp cận và thành thạo ngôn ngữ mới.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-eye fa-3x text-success mb-3"></i>
+                        <h4>Tầm nhìn</h4>
+                        <p class="text-muted">
+                            Trở thành nền tảng học ngoại ngữ hàng đầu, 
+                            kết nối mọi người trên toàn thế giới thông qua ngôn ngữ.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Features -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="text-center mb-4">Tại sao chọn Brainio?</h2>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-graduation-cap fa-2x text-primary mb-3"></i>
+                        <h5>Học tập thông minh</h5>
+                        <p class="text-muted">
+                            Hệ thống AI thông minh giúp cá nhân hóa lộ trình học tập 
+                            phù hợp với khả năng và mục tiêu của bạn.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-gamepad fa-2x text-success mb-3"></i>
+                        <h5>Học qua trò chơi</h5>
+                        <p class="text-muted">
+                            Biến việc học thành trò chơi thú vị với các bài tập tương tác, 
+                            thử thách và phần thưởng hấp dẫn.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-users fa-2x text-warning mb-3"></i>
+                        <h5>Cộng đồng học tập</h5>
+                        <p class="text-muted">
+                            Tham gia cộng đồng học tập sôi động, 
+                            chia sẻ kinh nghiệm và thi đua với bạn bè.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Team -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="text-center mb-4">Đội ngũ phát triển</h2>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm text-center">
+                    <div class="card-body">
+                        <img src="/images/team-1.jpg" class="rounded-circle mb-3" width="120" height="120" 
+                             alt="Team Member" style="object-fit: cover;">
+                        <h5>Nguyễn Văn A</h5>
+                        <p class="text-muted">CEO & Founder</p>
+                        <p class="small text-muted">
+                            Chuyên gia về giáo dục và công nghệ, 
+                            có hơn 10 năm kinh nghiệm trong lĩnh vực EdTech.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm text-center">
+                    <div class="card-body">
+                        <img src="/images/team-2.jpg" class="rounded-circle mb-3" width="120" height="120" 
+                             alt="Team Member" style="object-fit: cover;">
+                        <h5>Trần Thị B</h5>
+                        <p class="text-muted">CTO</p>
+                        <p class="small text-muted">
+                            Kỹ sư phần mềm với chuyên môn về AI/ML, 
+                            đam mê tạo ra những sản phẩm công nghệ có ích.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm text-center">
+                    <div class="card-body">
+                        <img src="/images/team-3.jpg" class="rounded-circle mb-3" width="120" height="120" 
+                             alt="Team Member" style="object-fit: cover;">
+                        <h5>Lê Văn C</h5>
+                        <p class="text-muted">Head of Content</p>
+                        <p class="small text-muted">
+                            Chuyên gia ngôn ngữ học, 
+                            có kinh nghiệm trong việc thiết kế nội dung giáo dục.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Statistics -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h3 class="text-center mb-4">Thống kê ấn tượng</h3>
+                        <div class="row text-center">
+                            <div class="col-md-3 mb-3">
+                                <div class="h2 text-primary">10,000+</div>
+                                <p class="text-muted">Người dùng</p>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="h2 text-success">50+</div>
+                                <p class="text-muted">Khóa học</p>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="h2 text-warning">500+</div>
+                                <p class="text-muted">Bài học</p>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="h2 text-info">95%</div>
+                                <p class="text-muted">Hài lòng</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer th:replace="layout/base :: footer"></footer>
+</body>
+</html>

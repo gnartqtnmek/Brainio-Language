@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/base :: head">
+    <title th:text="${story.title + ' - Brainio'}">Story Detail - Brainio</title>
+</head>
+<body>
+    <nav th:replace="layout/base :: nav"></nav>
+    
+    <div class="container mt-4">
+        <!-- Story Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 30px; position: relative; overflow: hidden;">
+                    <!-- Dragon Storyteller -->
+                    <div class="position-absolute" style="top: 20px; right: 30px; z-index: 10;">
+                        <div class="mascot-story-container position-relative">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" class="mascot-large" id="storyMascot" onclick="showStoryMascotMessage()" style="width: 70px; height: 70px; filter: drop-shadow(0 8px 20px rgba(138, 43, 226, 0.4)); transition: all 0.3s ease; animation: mascotBreathe 5s ease-in-out infinite; cursor: pointer;">
+                            <div class="speech-bubble story-bubble" id="storyBubble" style="position: absolute; top: -70px; right: 0; background: white; border: 2px solid #8A2BE2; border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 12px rgba(138, 43, 226, 0.2); font-size: 14px; font-weight: 600; color: #2D3748; opacity: 0; transition: all 0.3s ease; max-width: 300px; z-index: 10;">
+                                <span id="storyMessage">Chúng ta cùng khám phá câu chuyện thú vị này nhé! 📖✨</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center mb-3">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 40px; height: 40px; margin-right: 15px;">
+                                <div>
+                                    <h2 class="mb-1" th:text="${story.title}" style="background: linear-gradient(135deg, #8A2BE2 0%, #9370DB 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Story Title</h2>
+                                    <p class="text-muted mb-0" th:text="${story.description}">Story description</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Story Meta Info -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-3">
+                                    <div class="d-flex align-items-center">
+                                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 8px;">
+                                        <div>
+                                            <small class="text-muted">Ngôn ngữ</small>
+                                            <div class="fw-bold" th:text="${story.language.name}">English</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="d-flex align-items-center">
+                                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 8px;">
+                                        <div>
+                                            <small class="text-muted">Độ khó</small>
+                                            <div class="fw-bold" th:classappend="${story.difficulty == 'BEGINNER' ? 'text-success' : (story.difficulty == 'INTERMEDIATE' ? 'text-warning' : 'text-danger')}" th:text="${story.difficulty == 'BEGINNER' ? 'Mới bắt đầu' : (story.difficulty == 'INTERMEDIATE' ? 'Trung cấp' : 'Nâng cao')}">Beginner</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="d-flex align-items-center">
+                                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 8px;">
+                                        <div>
+                                            <small class="text-muted">Thời gian đọc</small>
+                                            <div class="fw-bold" th:text="${story.estimatedReadingTime + ' phút'}">10 phút</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="d-flex align-items-center">
+                                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 8px;">
+                                        <div>
+                                            <small class="text-muted">Tiến độ</small>
+                                            <div class="fw-bold text-primary" th:text="${progress != null ? progress.progress + '%' : '0%'}">0%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <!-- Story Cover -->
+                            <div class="story-cover-detail text-center" style="background: linear-gradient(135deg, #8A2BE2 0%, #9370DB 100%); border-radius: 16px; padding: 40px; color: white; position: relative;">
+                                <div th:if="${story.image}">
+                                    <img th:src="${story.image}" th:alt="${story.title}" style="width: 100%; height: auto; border-radius: 12px; max-height: 200px; object-fit: cover;">
+                                </div>
+                                <div th:unless="${story.image}" style="font-size: 4rem;">📚</div>
+                                
+                                <!-- Progress Bar -->
+                                <div class="mt-3" th:if="${progress != null}">
+                                    <div class="progress" style="height: 10px; background: rgba(255, 255, 255, 0.3);">
+                                        <div class="progress-bar bg-warning" role="progressbar" th:style="'width: ' + ${progress.progress} + '%'" th:text="${progress.progress + '%'}">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Story Content -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-header" style="background: transparent; border-bottom: 1px solid rgba(0, 0, 0, 0.1);">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-right: 10px;">
+                                <h5 class="mb-0"><i class="fas fa-scroll"></i> Nội dung câu chuyện</h5>
+                            </div>
+                            
+                            <!-- Reading Controls -->
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="playAudioBtn" onclick="toggleAudio()" disabled>
+                                    <i class="fas fa-play" id="audioIcon"></i> Nghe
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="increaseFontSize()">
+                                    <i class="fas fa-plus"></i> A+
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="decreaseFontSize()">
+                                    <i class="fas fa-minus"></i> A-
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="storyContent" class="story-content" style="font-size: 1.1rem; line-height: 1.8; color: #2D3748;">
+                            <!-- Story content will be loaded here -->
+                            <div class="text-center py-5">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Đang tải câu chuyện...</span>
+                                </div>
+                                <p class="mt-3 text-muted">Dragon đang mở trang sách...</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Reading Progress -->
+                        <div class="mt-4 p-3" style="background: rgba(138, 43, 226, 0.1); border-radius: 12px;">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                    <span class="fw-bold">Tiến độ đọc: <span id="readingProgress">0%</span></span>
+                                </div>
+                                <button class="btn btn-sm" onclick="markAsRead()" style="background: linear-gradient(135deg, #8A2BE2 0%, #9370DB 100%); border: none; color: white; font-weight: 600;">
+                                    <i class="fas fa-check"></i> Đánh dấu đã đọc
+                                </button>
+                            </div>
+                            <div class="progress mt-2" style="height: 8px;">
+                                <div class="progress-bar" role="progressbar" style="width: 0%; background: linear-gradient(135deg, #8A2BE2 0%, #9370DB 100%);" id="progressBar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-md-4">
+                <!-- Vocabulary Helper -->
+                <div class="card shadow-sm mb-4" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-header" style="background: transparent; border-bottom: 1px solid rgba(0, 0, 0, 0.1);">
+                        <div class="d-flex align-items-center">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 28px; height: 28px; margin-right: 8px;">
+                            <h6 class="mb-0"><i class="fas fa-lightbulb"></i> Dragon Vocabulary Helper</h6>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="vocabularyHelper">
+                            <p class="text-muted text-center">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 40px; height: 40px; margin-bottom: 10px;">
+                                <br>Click vào từ khó để Dragon giải thích!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Reading Stats -->
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-header" style="background: transparent; border-bottom: 1px solid rgba(0, 0, 0, 0.1);">
+                        <div class="d-flex align-items-center">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 28px; height: 28px; margin-right: 8px;">
+                            <h6 class="mb-0"><i class="fas fa-chart-line"></i> Thống kê đọc</h6>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <div class="fs-4 fw-bold text-primary" id="wordsRead">0</div>
+                                    <small class="text-muted">Từ đã đọc</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <div class="fs-4 fw-bold text-success" id="readingTime">0:00</div>
+                                    <small class="text-muted">Thời gian đọc</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <div class="fs-4 fw-bold text-warning" id="vocabularyLearned">0</div>
+                                    <small class="text-muted">Từ vựng học</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <div class="fs-4 fw-bold text-info" id="comprehensionScore">0%</div>
+                                    <small class="text-muted">Hiểu bài</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes mascotBreathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes mascotCelebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #8A2BE2;
+        }
+        
+        .speech-bubble.show {
+            opacity: 1 !important;
+        }
+        
+        .story-content {
+            transition: font-size 0.3s ease;
+        }
+        
+        .story-content p {
+            margin-bottom: 1.5rem;
+            text-align: justify;
+        }
+        
+        .story-content .highlight-word {
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.2) 0%, rgba(147, 112, 219, 0.2) 100%);
+            padding: 2px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .story-content .highlight-word:hover {
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.4) 0%, rgba(147, 112, 219, 0.4) 100%);
+            transform: scale(1.05);
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4ecdc4 100%);
+            background-attachment: fixed;
+            color: #2D3748;
+            font-family: 'Nunito', sans-serif;
+        }
+    </style>
+    
+    <script>
+        // Story Reading System
+        let storyBubbleVisible = false;
+        let currentFontSize = 1.1;
+        let readingStartTime = new Date();
+        let wordsReadCount = 0;
+        let vocabularyLearnedCount = 0;
+        let isAudioPlaying = false;
+        
+        function showStoryMascotMessage() {
+            const storyBubble = document.getElementById('storyBubble');
+            const storyMascot = document.getElementById('storyMascot');
+            
+            if (!storyBubble) return;
+            
+            const messages = [
+                'Chúng ta cùng khám phá câu chuyện thú vị này nhé! 📖✨',
+                'Đọc chậm và thưởng thức từng từ! 🌟',
+                'Click vào từ khó để Dragon giải thích! 💡',
+                'Câu chuyện giúp bạn học ngôn ngữ tự nhiên! 🎭',
+                'Dragon sẽ đồng hành cùng bạn trong hành trình đọc! 🚀',
+                'Hãy tận hưởng thế giới tuyệt vời trong câu chuyện! 🏰',
+                'Mỗi trang sách là một cuộc phiêu lưu mới! ⭐'
+            ];
+            
+            if (storyBubbleVisible) {
+                storyBubble.classList.remove('show');
+                storyBubbleVisible = false;
+            } else {
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                document.getElementById('storyMessage').textContent = randomMessage;
+                
+                storyBubble.classList.add('show');
+                storyBubbleVisible = true;
+                
+                // Add celebration animation
+                storyMascot.style.animation = 'mascotCelebrate 1s ease-in-out';
+                setTimeout(() => {
+                    storyMascot.style.animation = 'mascotBreathe 5s ease-in-out infinite';
+                }, 1000);
+                
+                // Auto hide after 5 seconds
+                setTimeout(() => {
+                    if (storyBubbleVisible) {
+                        storyBubble.classList.remove('show');
+                        storyBubbleVisible = false;
+                    }
+                }, 5000);
+            }
+        }
+        
+        // Load story content
+        async function loadStoryContent() {
+            try {
+                const storyId = window.location.pathname.split('/').pop();
+                const response = await fetch(`/api/stories/${storyId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayStoryContent(data.story);
+                    updateReadingProgress(data.progress || 0);
+                } else {
+                    document.getElementById('storyContent').innerHTML = `
+                        <div class="text-center py-5">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 80px; height: 80px; margin-bottom: 20px; opacity: 0.5;">
+                            <h5 class="text-muted">Không thể tải câu chuyện!</h5>
+                            <a href="/stories" class="btn btn-outline-primary">Quay lại danh sách</a>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading story:', error);
+                document.getElementById('storyContent').innerHTML = `
+                    <div class="text-center py-5">
+                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 80px; height: 80px; margin-bottom: 20px; opacity: 0.5;">
+                        <h5 class="text-muted">Có lỗi xảy ra khi tải câu chuyện!</h5>
+                        <a href="/stories" class="btn btn-outline-primary">Quay lại danh sách</a>
+                    </div>
+                `;
+            }
+        }
+        
+        function displayStoryContent(story) {
+            const content = story.content || "Đây là một câu chuyện thú vị về một chú rồng thông minh tên Dragon. Dragon sống trong một vương quốc tuyệt đẹp và luôn giúp đỡ mọi người học ngôn ngữ. Mỗi ngày, Dragon đều khám phá những điều mới mẻ và chia sẻ kiến thức với bạn bè...";
+            
+            // Split content into paragraphs and add vocabulary highlighting
+            const paragraphs = content.split('\n').filter(p => p.trim());
+            let htmlContent = '';
+            
+            paragraphs.forEach(paragraph => {
+                // Simple vocabulary highlighting for demo
+                let highlightedParagraph = paragraph
+                    .replace(/\b(dragon|magic|kingdom|adventure|learn)\b/gi, '<span class="highlight-word" onclick="showVocabularyHelp(\'$1\')">$1</span>');
+                
+                htmlContent += `<p>${highlightedParagraph}</p>`;
+            });
+            
+            document.getElementById('storyContent').innerHTML = htmlContent;
+            
+            // Count words
+            wordsReadCount = content.split(' ').length;
+            document.getElementById('wordsRead').textContent = wordsReadCount;
+        }
+        
+        function showVocabularyHelp(word) {
+            const vocabularyHelper = document.getElementById('vocabularyHelper');
+            
+            // Simple vocabulary explanations
+            const vocabulary = {
+                'dragon': 'Rồng - một sinh vật thần thoại mạnh mẽ và thông minh',
+                'magic': 'Phép thuật - sức mạnh siêu nhiên kỳ diệu',
+                'kingdom': 'Vương quốc - một quốc gia do vua trị vì',
+                'adventure': 'Cuộc phiêu lưu - hành trình thú vị đầy thử thách',
+                'learn': 'Học tập - tiếp thu kiến thức và kỹ năng mới'
+            };
+            
+            const explanation = vocabulary[word.toLowerCase()] || `${word} - Một từ thú vị trong câu chuyện!`;
+            
+            vocabularyHelper.innerHTML = `
+                <div class="vocabulary-card">
+                    <div class="d-flex align-items-center mb-2">
+                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                        <strong class="text-primary">${word}</strong>
+                    </div>
+                    <p class="small text-muted">${explanation}</p>
+                    <button class="btn btn-outline-success btn-sm" onclick="addToVocabulary('${word}')">
+                        <i class="fas fa-plus"></i> Thêm vào từ vựng
+                    </button>
+                </div>
+            `;
+            
+            // Show mascot encouragement
+            const storyMessage = document.getElementById('storyMessage');
+            const storyBubble = document.getElementById('storyBubble');
+            
+            storyMessage.textContent = `Tuyệt vời! Bạn đang học từ "${word}"! 🎉📚`;
+            storyBubble.classList.add('show');
+            storyBubbleVisible = true;
+            
+            setTimeout(() => {
+                if (storyBubbleVisible) {
+                    storyBubble.classList.remove('show');
+                    storyBubbleVisible = false;
+                }
+            }, 3000);
+        }
+        
+        function addToVocabulary(word) {
+            vocabularyLearnedCount++;
+            document.getElementById('vocabularyLearned').textContent = vocabularyLearnedCount;
+            
+            // Show success message
+            const vocabularyHelper = document.getElementById('vocabularyHelper');
+            vocabularyHelper.innerHTML = `
+                <div class="text-center text-success">
+                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 40px; height: 40px; margin-bottom: 10px;">
+                    <p><i class="fas fa-check"></i> Đã thêm "${word}" vào từ vựng!</p>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                vocabularyHelper.innerHTML = `
+                    <p class="text-muted text-center">
+                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 40px; height: 40px; margin-bottom: 10px;">
+                        <br>Click vào từ khó để Dragon giải thích!
+                    </p>
+                `;
+            }, 2000);
+        }
+        
+        function increaseFontSize() {
+            currentFontSize += 0.1;
+            document.getElementById('storyContent').style.fontSize = currentFontSize + 'rem';
+        }
+        
+        function decreaseFontSize() {
+            if (currentFontSize > 0.8) {
+                currentFontSize -= 0.1;
+                document.getElementById('storyContent').style.fontSize = currentFontSize + 'rem';
+            }
+        }
+        
+        function toggleAudio() {
+            const audioIcon = document.getElementById('audioIcon');
+            const playAudioBtn = document.getElementById('playAudioBtn');
+            
+            if (isAudioPlaying) {
+                audioIcon.className = 'fas fa-play';
+                playAudioBtn.textContent = ' Nghe';
+                isAudioPlaying = false;
+            } else {
+                audioIcon.className = 'fas fa-pause';
+                playAudioBtn.textContent = ' Dừng';
+                isAudioPlaying = true;
+                
+                // Show mascot message
+                const storyMessage = document.getElementById('storyMessage');
+                const storyBubble = document.getElementById('storyBubble');
+                
+                storyMessage.textContent = 'Dragon đang đọc câu chuyện cho bạn! 🎵📖';
+                storyBubble.classList.add('show');
+                storyBubbleVisible = true;
+                
+                setTimeout(() => {
+                    if (storyBubbleVisible) {
+                        storyBubble.classList.remove('show');
+                        storyBubbleVisible = false;
+                    }
+                }, 3000);
+            }
+        }
+        
+        function updateReadingProgress(progress) {
+            document.getElementById('readingProgress').textContent = progress + '%';
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+        
+        async function markAsRead() {
+            try {
+                const storyId = window.location.pathname.split('/').pop();
+                const response = await fetch(`/api/stories/${storyId}/progress`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        progress: 100,
+                        completed: true
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    updateReadingProgress(100);
+                    
+                    // Show completion celebration
+                    const storyMessage = document.getElementById('storyMessage');
+                    const storyBubble = document.getElementById('storyBubble');
+                    
+                    storyMessage.textContent = 'Chúc mừng! Bạn đã hoàn thành câu chuyện! 🎉🏆';
+                    storyBubble.classList.add('show');
+                    storyBubbleVisible = true;
+                    
+                    // Update comprehension score
+                    document.getElementById('comprehensionScore').textContent = '100%';
+                }
+            } catch (error) {
+                console.error('Error marking story as read:', error);
+            }
+        }
+        
+        function updateReadingTime() {
+            const now = new Date();
+            const timeDiff = Math.floor((now - readingStartTime) / 1000);
+            const minutes = Math.floor(timeDiff / 60);
+            const seconds = timeDiff % 60;
+            
+            document.getElementById('readingTime').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStoryContent();
+            
+            // Update reading time every second
+            setInterval(updateReadingTime, 1000);
+            
+            // Welcome message
+            setTimeout(() => {
+                const storyBubble = document.getElementById('storyBubble');
+                if (storyBubble && !storyBubbleVisible) {
+                    storyBubble.classList.add('show');
+                    storyBubbleVisible = true;
+                    
+                    setTimeout(() => {
+                        if (storyBubbleVisible) {
+                            storyBubble.classList.remove('show');
+                            storyBubbleVisible = false;
+                        }
+                    }, 5000);
+                }
+            }, 2000);
+        });
+    </script>
+    
+    <footer th:replace="layout/base :: footer"></footer>
+</body>
+</html>

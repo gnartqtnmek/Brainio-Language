@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/base :: head">
+    <title th:text="${course.name + ' - Brainio'}">Chi tiết khóa học - Brainio</title>
+</head>
+<body>
+    <nav th:replace="layout/base :: nav"></nav>
+    
+    <div class="container mt-4">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/courses">Khóa học</a></li>
+                <li class="breadcrumb-item active" th:text="${course.name}">Tên khóa học</li>
+            </ol>
+        </nav>
+        
+        <!-- Thông tin khóa học -->
+        <div class="row mb-4">
+            <div class="col-lg-8">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <img th:src="${course.image != null ? course.image : '/images/course-default.jpg'}" 
+                         class="card-img-top" alt="Course Image" style="height: 300px; object-fit: cover; border-radius: 20px 20px 0 0;">
+                    <div class="card-body position-relative">
+                        <!-- Mascot Course Guide -->
+                        <div class="position-absolute" style="top: -40px; right: 20px; z-index: 10;">
+                            <div class="mascot-course-container position-relative">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" class="mascot-large" id="courseMascot" onclick="showCourseMascotMessage()" style="width: 80px; height: 80px; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.2)); transition: all 0.3s ease; animation: mascotBreathe 5s ease-in-out infinite; cursor: pointer;">
+                                <div class="speech-bubble course-bubble" id="courseBubble" style="position: absolute; top: -60px; right: 0; background: white; border: 2px solid #00D9FF; border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); font-size: 14px; font-weight: 600; color: #2D3748; opacity: 0; transition: all 0.3s ease; max-width: 250px; z-index: 10;">
+                                    <span id="courseMessage">Wow! Khóa học tuyệt vời! Sẵn sàng bắt đầu chưa? 🐲📚</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h2 th:text="${course.name}">Tên khóa học</h2>
+                            <span class="badge bg-primary fs-6" th:text="${course.level}">BEGINNER</span>
+                        </div>
+                        <p class="card-text" th:text="${course.description}">Mô tả khóa học</p>
+                        
+                        <div class="row text-center mb-3">
+                            <div class="col-3">
+                                <div class="d-flex align-items-center justify-content-center mb-1">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                    <div class="fw-bold text-primary" th:text="${course.lessons.size()}">0</div>
+                                </div>
+                                <small class="text-muted">Bài học</small>
+                            </div>
+                            <div class="col-3">
+                                <div class="d-flex align-items-center justify-content-center mb-1">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                    <div class="fw-bold text-success" th:text="${course.estimatedHours + 'h'}">0h</div>
+                                </div>
+                                <small class="text-muted">Thời gian</small>
+                            </div>
+                            <div class="col-3">
+                                <div class="d-flex align-items-center justify-content-center mb-1">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                    <div class="fw-bold text-warning">
+                                        <i class="fas fa-star"></i>
+                                        <span th:text="${course.rating != null ? course.rating : 'N/A'}">4.5</span>
+                                    </div>
+                                </div>
+                                <small class="text-muted">Đánh giá</small>
+                            </div>
+                            <div class="col-3">
+                                <div class="d-flex align-items-center justify-content-center mb-1">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                    <div class="fw-bold text-info" th:text="${course.language.name}">Tiếng Anh</div>
+                                </div>
+                                <small class="text-muted">Ngôn ngữ</small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button class="btn btn-lg" onclick="startCourse()" style="background: linear-gradient(135deg, #00D9FF 0%, #667EEA 100%); border: none; color: white; font-weight: 700; border-radius: 16px; padding: 16px; box-shadow: 0 8px 25px rgba(0, 217, 255, 0.3);">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                <i class="fas fa-play"></i> Bắt đầu học cùng Brainio Dragon
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <!-- Tiến độ học tập -->
+                <div class="card shadow-sm mb-3" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-header" style="background: transparent; border-bottom: 1px solid rgba(0, 0, 0, 0.1);">
+                        <div class="d-flex align-items-center">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-right: 8px;">
+                            <h6 class="mb-0"><i class="fas fa-chart-pie"></i> Tiến độ của bạn</h6>
+                        </div>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="progress mb-3" style="height: 20px; border-radius: 10px; background: rgba(0, 0, 0, 0.1);">
+                            <div class="progress-bar" role="progressbar" style="width: 0%; background: linear-gradient(135deg, #00D9FF 0%, #667EEA 100%); border-radius: 10px;" id="progressBar">0%</div>
+                        </div>
+                        <p class="text-muted mb-0">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 4px;">
+                            <span id="completedLessons">0</span> / <span th:text="${course.lessons.size()}">0</span> bài học hoàn thành
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Thông tin khóa học -->
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="fas fa-info-circle"></i> Thông tin khóa học</h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-clock text-muted me-2"></i>
+                                <span th:text="${course.estimatedHours + ' giờ học'}">0 giờ học</span>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-book text-muted me-2"></i>
+                                <span th:text="${course.lessons.size() + ' bài học'}">0 bài học</span>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-trophy text-muted me-2"></i>
+                                <span th:text="${course.points + ' điểm'}">0 điểm</span>
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-users text-muted me-2"></i>
+                                <span th:text="${course.enrolledStudents + ' học viên'}">0 học viên</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Danh sách bài học -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-list"></i> Danh sách bài học</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${lessons.isEmpty()}" class="text-center py-4">
+                            <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Chưa có bài học nào</h5>
+                            <p class="text-muted">Bài học sẽ được thêm vào sau.</p>
+                        </div>
+                        
+                        <div th:if="${!lessons.isEmpty()}" class="list-group list-group-flush">
+                            <div th:each="lesson, iterStat : ${lessons}" class="list-group-item d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <span class="badge bg-secondary rounded-circle" th:text="${iterStat.count}">1</span>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1" th:text="${lesson.title}">Tên bài học</h6>
+                                        <small class="text-muted" th:text="${lesson.description}">Mô tả bài học</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <span class="badge bg-light text-dark me-2" th:text="${lesson.estimatedMinutes + ' phút'}">10 phút</span>
+                                    <a th:href="@{'/courses/' + ${course.id} + '/lessons/' + ${lesson.id}}" 
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-play"></i> Học
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes mascotBreathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes mascotCelebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #00D9FF;
+        }
+        
+        .speech-bubble.show {
+            opacity: 1 !important;
+        }
+    </style>
+    
+    <script th:inline="javascript">
+        // Course Mascot Interaction System
+        let courseBubbleVisible = false;
+        
+        function showCourseMascotMessage() {
+            const courseBubble = document.getElementById('courseBubble');
+            const courseMascot = document.getElementById('courseMascot');
+            
+            if (!courseBubble) return;
+            
+            const totalLessons = /*[[${course.lessons.size()}]]*/ 0;
+            const messages = [
+                'Wow! Khóa học tuyệt vời! Sẵn sàng bắt đầu chưa? 🐲📚',
+                `Khóa học này có ${totalLessons} bài học thú vị! 🎯`,
+                'Tôi sẽ đồng hành cùng bạn trong hành trình này! 💚',
+                'Hãy bắt đầu từ bài đầu tiên nhé! 🚀',
+                'Chúc bạn học tập hiệu quả! 🌟',
+                'Mỗi bài học sẽ giúp bạn tiến bộ hơn! 📈'
+            ];
+            
+            if (courseBubbleVisible) {
+                courseBubble.classList.remove('show');
+                courseBubbleVisible = false;
+            } else {
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                document.getElementById('courseMessage').textContent = randomMessage;
+                
+                courseBubble.classList.add('show');
+                courseBubbleVisible = true;
+                
+                // Add celebration animation
+                courseMascot.style.animation = 'mascotCelebrate 1s ease-in-out';
+                setTimeout(() => {
+                    courseMascot.style.animation = 'mascotBreathe 5s ease-in-out infinite';
+                }, 1000);
+                
+                // Auto hide after 4 seconds
+                setTimeout(() => {
+                    if (courseBubbleVisible) {
+                        courseBubble.classList.remove('show');
+                        courseBubbleVisible = false;
+                    }
+                }, 4000);
+            }
+        }
+        
+        function startCourse() {
+            const lessons = /*[[${lessons}]]*/ [];
+            if (lessons.length > 0) {
+                // Show mascot encouragement
+                const courseMessage = document.getElementById('courseMessage');
+                const courseBubble = document.getElementById('courseBubble');
+                
+                if (courseMessage && courseBubble) {
+                    courseMessage.textContent = 'Tuyệt vời! Hãy bắt đầu học ngay! Tôi tin bạn sẽ làm tốt! 🎉🐲';
+                    courseBubble.classList.add('show');
+                }
+                
+                setTimeout(() => {
+                    const firstLesson = lessons[0];
+                    window.location.href = `/courses/${/*[[${course.id}]]*/ 1}/lessons/${firstLesson.id}`;
+                }, 1500);
+            } else {
+                const courseMessage = document.getElementById('courseMessage');
+                const courseBubble = document.getElementById('courseBubble');
+                
+                if (courseMessage && courseBubble) {
+                    courseMessage.textContent = 'Ôi không! Khóa học chưa có bài học nào. Hãy quay lại sau nhé! 😅';
+                    courseBubble.classList.add('show');
+                }
+            }
+        }
+        
+        // Welcome message on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const courseBubble = document.getElementById('courseBubble');
+                if (courseBubble && !courseBubbleVisible) {
+                    courseBubble.classList.add('show');
+                    courseBubbleVisible = true;
+                    
+                    setTimeout(() => {
+                        if (courseBubbleVisible) {
+                            courseBubble.classList.remove('show');
+                            courseBubbleVisible = false;
+                        }
+                    }, 4000);
+                }
+            }, 2000);
+        });
+        
+        // Tính toán tiến độ
+        const totalLessons = /*[[${course.lessons.size()}]]*/ 0;
+        const completedLessons = /*[[${user != null ? user.completedLessons : 0}]]*/ 0;
+        const progressPercentage = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+        
+        document.getElementById('progressBar').style.width = progressPercentage + '%';
+        document.getElementById('progressBar').textContent = progressPercentage + '%';
+        document.getElementById('completedLessons').textContent = completedLessons;
+    </script>
+    
+    <footer th:replace="layout/base :: footer"></footer>
+</body>
+</html>

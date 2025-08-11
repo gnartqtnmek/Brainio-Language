@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head}">
+    <title>Lesson Manager Dashboard - Brainio</title>
+</head>
+<body>
+    <nav th:replace="~{layout/base :: nav}"></nav>
+    
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h3><i class="fas fa-book-open"></i> Lesson Manager Dashboard</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h5><i class="fas fa-graduation-cap"></i> Quản lý khóa học</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>Tạo, chỉnh sửa và quản lý các khóa học</p>
+                                        <a href="/admin/manage-courses" class="btn btn-info">
+                                            <i class="fas fa-graduation-cap"></i> Quản lý Courses
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h5><i class="fas fa-chalkboard-teacher"></i> Quản lý bài học</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>Tạo và quản lý bài học, bài tập</p>
+                                        <a href="/admin/lessons" class="btn btn-primary">
+                                            <i class="fas fa-chalkboard-teacher"></i> Quản lý Lessons
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h5><i class="fas fa-tasks"></i> Quản lý bài tập</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>Tạo và chỉnh sửa các bài tập, câu hỏi</p>
+                                        <a href="/admin/exercises" class="btn btn-warning">
+                                            <i class="fas fa-tasks"></i> Quản lý Exercises
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h5><i class="fas fa-chart-pie"></i> Thống kê nội dung</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <div class="text-center">
+                                                    <h4 class="text-info" th:text="${courseCount}">0</h4>
+                                                    <small>Khóa học</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="text-center">
+                                                    <h4 class="text-primary" th:text="${lessonCount}">0</h4>
+                                                    <small>Bài học</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h5><i class="fas fa-language"></i> Quản lý ngôn ngữ</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>Thêm và quản lý các ngôn ngữ được hỗ trợ</p>
+                                        <a href="/admin/languages" class="btn btn-success">
+                                            <i class="fas fa-language"></i> Quản lý Languages
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h5><i class="fas fa-upload"></i> Import/Export</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p>Import/Export dữ liệu khóa học và bài học</p>
+                                        <a href="/admin/import-export" class="btn btn-secondary">
+                                            <i class="fas fa-upload"></i> Import/Export
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html> 

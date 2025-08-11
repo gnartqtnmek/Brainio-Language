@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhật ký hệ thống - Brainio</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="/" data-aos="fade-right">
+                <img src="/image/mascot.png" alt="Brainio Mascot" class="me-2" style="width: 35px; height: 35px;">
+                Brainio
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/accounts">Quản lý tài khoản</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/manage-courses">Quản lý khóa học</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/lessons">Quản lý bài học</a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle"></i>
+                            <span th:text="${currentUser.firstName + ' ' + currentUser.lastName}">Admin</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/profile"><i class="fas fa-user"></i> Profile</a></li>
+                            <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog"></i> Settings</a></li>
+                            <li><a class="dropdown-item" href="/help"><i class="fas fa-question-circle"></i> Help</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form th:action="@{/logout}" method="post" style="display: inline;">
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="fas fa-sign-out-alt"></i> Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Success Message -->
+            <div th:if="${success}" data-success="" th:attr="data-success=${success}"></div>
+            <!-- Page Header -->
+            <div class="page-header mb-4" data-aos="fade-up">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <h1 class="h2 mb-2">
+                                    <i class="fas fa-file-alt text-info me-3"></i>
+                                    Nhật ký hệ thống
+                                </h1>
+                                <p class="text-muted mb-0">Xem và quản lý nhật ký hoạt động hệ thống</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <span class="badge bg-success fs-6">
+                            <i class="fas fa-shield-alt me-1"></i>System Administrator
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Log Filters -->
+            <div class="card mb-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter text-primary me-2"></i>
+                        Bộ lọc nhật ký
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/logs/filter}" method="get" id="filterForm">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Mức độ</label>
+                                <select class="form-select" name="level" id="logLevel">
+                                    <option value="">Tất cả</option>
+                                    <option value="INFO" th:selected="${selectedLevel == 'INFO'}">INFO</option>
+                                    <option value="WARN" th:selected="${selectedLevel == 'WARN'}">WARN</option>
+                                    <option value="ERROR" th:selected="${selectedLevel == 'ERROR'}">ERROR</option>
+                                    <option value="DEBUG" th:selected="${selectedLevel == 'DEBUG'}">DEBUG</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Từ ngày</label>
+                                <input type="date" class="form-control" name="startDate" id="startDate" th:value="${selectedStartDate}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Đến ngày</label>
+                                <input type="date" class="form-control" name="endDate" id="endDate" th:value="${selectedEndDate}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-search me-1"></i>Tìm kiếm
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Log Table -->
+            <div class="card" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list text-info me-2"></i>
+                        Nhật ký hệ thống
+                        <span class="badge bg-secondary ms-2" th:text="${totalLogs}">0</span>
+                    </h5>
+                    <div>
+                        <a href="/admin/logs" class="btn btn-sm btn-outline-secondary me-2">
+                            <i class="fas fa-refresh me-1"></i>Làm mới
+                        </a>
+                        <form th:action="@{/admin/logs/clear}" method="post" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa tất cả nhật ký?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="fas fa-trash me-1"></i>Xóa nhật ký
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="logsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Thời gian</th>
+                                    <th>Mức độ</th>
+                                    <th>Người dùng</th>
+                                    <th>Hành động</th>
+                                    <th>Chi tiết</th>
+                                    <th>IP</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(logs)}">
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Không có nhật ký nào
+                                    </td>
+                                </tr>
+                                <tr th:each="log : ${logs}">
+                                    <td th:text="${#temporals.format(log.timestamp, 'yyyy-MM-dd HH:mm:ss')}">2025-08-05 20:45:30</td>
+                                    <td>
+                                        <span class="badge" 
+                                              th:class="${log.level.name() == 'INFO' ? 'bg-info' : 
+                                                        log.level.name() == 'WARN' ? 'bg-warning' : 
+                                                        log.level.name() == 'ERROR' ? 'bg-danger' : 'bg-secondary'}"
+                                              th:text="${log.level.name()}">INFO</span>
+                                    </td>
+                                    <td th:text="${log.userUsername != null ? log.userUsername : '-'}">system_admin</td>
+                                    <td th:text="${log.action}">Đăng nhập thành công</td>
+                                    <td th:text="${log.details}">User logged in from 127.0.0.1</td>
+                                    <td th:text="${log.ipAddress != null ? log.ipAddress : '-'}">127.0.0.1</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS Animation -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Custom JS -->
+    <script src="/js/app.js"></script>
+    
+    <script>
+        // Initialize AOS
+        AOS.init();
+        
+        // Show success message if exists
+        const successMessage = document.querySelector('[data-success]');
+        if (successMessage) {
+            const message = successMessage.getAttribute('data-success');
+            if (message) {
+                // Create a Bootstrap alert
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'alert alert-success alert-dismissible fade show position-fixed';
+                alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);';
+                alertDiv.innerHTML = `
+                    <i class="fas fa-check-circle me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                document.body.appendChild(alertDiv);
+                
+                // Auto-remove after 5 seconds
+                setTimeout(() => {
+                    if (alertDiv.parentNode) {
+                        alertDiv.remove();
+                    }
+                }, 5000);
+            }
+        }
+    </script>
+    
+    <style>
+        /* Modern Card Design */
+        .card {
+            border: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card-header {
+            border-radius: 20px 20px 0 0 !important;
+            border: none;
+            padding: 25px 30px;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 30px;
+        }
+        
+        /* Enhanced Table Styles */
+        .table {
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .table td {
+            padding: 20px 15px;
+            border: none;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f3f4;
+            transition: all 0.3s ease;
+        }
+        
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+        
+        .table tbody tr:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            transform: scale(1.01);
+        }
+        
+        /* Enhanced Badge Styles */
+        .badge {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 20px;
+        }
+        
+        /* Enhanced Button Styles */
+        .btn {
+            border-radius: 12px;
+            font-weight: 500;
+            padding: 12px 24px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Enhanced Form Styles */
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        /* Page Header Enhancement */
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 0;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .page-header h1 {
+            color: white;
+            font-weight: 700;
+        }
+        
+        .page-header p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        /* Navigation Enhancement */
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Responsive Improvements */
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 20px;
+            }
+            
+            .page-header {
+                padding: 30px 0;
+            }
+        }
+    </style>
+</body>
+</html> 

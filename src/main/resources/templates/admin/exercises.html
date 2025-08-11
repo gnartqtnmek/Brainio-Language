@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head}">
+    <title>Quản lý bài tập - Brainio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/course-management.css}">
+</head>
+<body>
+    <div th:replace="~{layout/base :: navbar}"></div>
+    
+    <!-- Header Hero Section -->
+    <div class="course-header-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="display-4 text-white fw-bold mb-3">
+                        <i class="fas fa-tasks me-3"></i>Quản lý bài tập
+                    </h1>
+                    <p class="lead text-white-50 mb-4">
+                        Tạo, chỉnh sửa và quản lý các bài tập, câu hỏi cho từng bài học
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-modern primary" data-bs-toggle="modal" data-bs-target="#createExerciseModal">
+                        <i class="fas fa-plus me-2"></i>Tạo bài tập mới
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-5">
+        <!-- Statistics Cards -->
+        <div class="row mb-5">
+            <div class="col-md-3">
+                <div class="stats-card-modern">
+                    <div class="stats-icon">
+                        <i class="fas fa-tasks text-primary"></i>
+                    </div>
+                    <div class="stats-content">
+                        <h3 class="stats-number" id="totalExercises">0</h3>
+                        <p class="stats-label">Tổng bài tập</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card-modern">
+                    <div class="stats-icon">
+                        <i class="fas fa-check-circle text-success"></i>
+                    </div>
+                    <div class="stats-content">
+                        <h3 class="stats-number" id="activeExercises">0</h3>
+                        <p class="stats-label">Đang hoạt động</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card-modern">
+                    <div class="stats-icon">
+                        <i class="fas fa-pause-circle text-warning"></i>
+                    </div>
+                    <div class="stats-content">
+                        <h3 class="stats-number" id="draftExercises">0</h3>
+                        <p class="stats-label">Bản nháp</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card-modern">
+                    <div class="stats-icon">
+                        <i class="fas fa-book text-info"></i>
+                    </div>
+                    <div class="stats-content">
+                        <h3 class="stats-number" id="totalLessons">0</h3>
+                        <p class="stats-label">Bài học</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="search-filter-section mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="search-box-modern">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="searchInput" class="form-control-custom" placeholder="Tìm kiếm bài tập...">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">
+                            <i class="fas fa-th-large me-2"></i>Tất cả
+                        </button>
+                        <button class="filter-tab" data-filter="active">
+                            <i class="fas fa-check-circle me-2"></i>Đang hoạt động
+                        </button>
+                        <button class="filter-tab" data-filter="draft">
+                            <i class="fas fa-pause-circle me-2"></i>Bản nháp
+                        </button>
+                        <button class="filter-tab" data-filter="multiple-choice">
+                            <i class="fas fa-list-ul me-2"></i>Trắc nghiệm
+                        </button>
+                        <button class="filter-tab" data-filter="fill-blank">
+                            <i class="fas fa-pencil-alt me-2"></i>Điền từ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course List Header -->
+        <div class="course-list-header mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>Danh sách bài tập
+                    </h5>
+                </div>
+                <div class="col-md-6 text-end">
+                    <select id="sortSelect" class="sort-select-modern">
+                        <option value="newest">Mới nhất</option>
+                        <option value="oldest">Cũ nhất</option>
+                        <option value="name">Tên A-Z</option>
+                        <option value="type">Loại bài tập</option>
+                    </select>
+                    <span class="ms-3 text-muted">
+                        <i class="fas fa-eye me-1"></i>
+                        Hiển thị <span id="showingCount">0</span> / <span id="totalCount">0</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exercises List -->
+        <div id="exercisesList">
+            <!-- Loading skeleton -->
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="course-card-modern skeleton">
+                        <div class="skeleton-content"></div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="course-card-modern skeleton">
+                        <div class="skeleton-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Exercise Modal -->
+    <div class="modal fade" id="createExerciseModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-plus me-2"></i>Tạo bài tập mới
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="createExerciseForm">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label class="form-label">Câu hỏi</label>
+                                    <input type="text" class="form-control-custom" name="question" required placeholder="Nhập câu hỏi...">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Loại bài tập</label>
+                                    <select class="form-control-custom" name="type" required>
+                                        <option value="">Chọn loại</option>
+                                        <option value="MULTIPLE_CHOICE">Trắc nghiệm</option>
+                                        <option value="FILL_BLANK">Điền từ</option>
+                                        <option value="TRUE_FALSE">Đúng/Sai</option>
+                                        <option value="MATCHING">Nối câu</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Hướng dẫn</label>
+                            <textarea class="form-control-custom" name="instruction" rows="2" placeholder="Hướng dẫn làm bài..."></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Bài học</label>
+                                    <select class="form-control-custom" name="lessonId" required>
+                                        <option value="">Chọn bài học</option>
+                                        <!-- Will be populated by JavaScript -->
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Thứ tự</label>
+                                    <input type="number" class="form-control-custom" name="orderNumber" min="1" placeholder="Thứ tự hiển thị">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Trạng thái</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="isActive" id="createIsActive" checked>
+                                <label class="form-check-label" for="createIsActive">
+                                    Kích hoạt bài tập
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i>Hủy
+                        </button>
+                        <button type="submit" class="btn btn-modern success">
+                            <i class="fas fa-save me-2"></i>Tạo bài tập
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Exercise Modal -->
+    <div class="modal fade" id="editExerciseModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-edit me-2"></i>Chỉnh sửa bài tập
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editExerciseForm">
+                    <input type="hidden" name="id">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label class="form-label">Câu hỏi</label>
+                                    <input type="text" class="form-control-custom" name="question" required placeholder="Nhập câu hỏi...">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Loại bài tập</label>
+                                    <select class="form-control-custom" name="type" required>
+                                        <option value="">Chọn loại</option>
+                                        <option value="MULTIPLE_CHOICE">Trắc nghiệm</option>
+                                        <option value="FILL_BLANK">Điền từ</option>
+                                        <option value="TRUE_FALSE">Đúng/Sai</option>
+                                        <option value="MATCHING">Nối câu</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Hướng dẫn</label>
+                            <textarea class="form-control-custom" name="instruction" rows="2" placeholder="Hướng dẫn làm bài..."></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Bài học</label>
+                                    <select class="form-control-custom" name="lessonId" required>
+                                        <option value="">Chọn bài học</option>
+                                        <!-- Will be populated by JavaScript -->
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Thứ tự</label>
+                                    <input type="number" class="form-control-custom" name="orderNumber" min="1" placeholder="Thứ tự hiển thị">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Trạng thái</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="isActive" id="editIsActive">
+                                <label class="form-check-label" for="editIsActive">
+                                    Kích hoạt bài tập
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-2"></i>Hủy
+                        </button>
+                        <button type="submit" class="btn btn-modern success">
+                            <i class="fas fa-save me-2"></i>Cập nhật
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteExerciseModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Xác nhận xóa
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Bạn có chắc chắn muốn xóa bài tập "<strong id="deleteExerciseName"></strong>"?</p>
+                    <p class="text-muted mb-0">Hành động này không thể hoàn tác.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Hủy
+                    </button>
+                    <button type="button" class="btn btn-modern warning" id="confirmDelete">
+                        <i class="fas fa-trash me-2"></i>Xóa bài tập
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{layout/base :: scripts}"></div>
+    <script th:src="@{/js/exercises-management.js}"></script>
+</body>
+</html>

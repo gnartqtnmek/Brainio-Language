@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Dashboard Data</title>
+</head>
+<body>
+    <h1>Test Dashboard Data from Backend</h1>
+    
+    <h2>Basic Statistics:</h2>
+    <p>Total Users: <span th:text="${totalUsers}">N/A</span></p>
+    <p>Active Students: <span th:text="${activeStudents}">N/A</span></p>
+    <p>Inactive Students: <span th:text="${inactiveStudents}">N/A</span></p>
+    <p>Active Courses: <span th:text="${activeCourses}">N/A</span></p>
+    <p>Total Lessons: <span th:text="${totalLessons}">N/A</span></p>
+    <p>Total Alerts: <span th:text="${totalAlerts}">N/A</span></p>
+    
+    <h2>User Activity Data:</h2>
+    <p>Labels: <span th:text="${userActivityData.labels}">N/A</span></p>
+    <p>Active Users: <span th:text="${userActivityData.activeUsers}">N/A</span></p>
+    <p>New Registrations: <span th:text="${userActivityData.newRegistrations}">N/A</span></p>
+    
+    <h2>User Distribution Data:</h2>
+    <p>Student Percentage: <span th:text="${userDistributionData.studentPercentage}">N/A</span>%</p>
+    <p>Manager Percentage: <span th:text="${userDistributionData.managerPercentage}">N/A</span>%</p>
+    <p>Total Users: <span th:text="${userDistributionData.totalUsers}">N/A</span></p>
+    
+    <h2>Raw Data Lists:</h2>
+    <p>Students Count: <span th:text="${students.size()}">N/A</span></p>
+    <p>Managers Count: <span th:text="${managers.size()}">N/A</span></p>
+    <p>Courses Count: <span th:text="${allCourses.size()}">N/A</span></p>
+    <p>Lessons Count: <span th:text="${allLessons.size()}">N/A</span></p>
+</body>
+</html>

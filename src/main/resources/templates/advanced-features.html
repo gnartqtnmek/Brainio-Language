@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/base :: head">
+    <title>Tính năng nâng cao - Brainio</title>
+</head>
+<body>
+    <nav th:replace="layout/base :: nav"></nav>
+    
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm text-center" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 40px; position: relative; overflow: hidden;">
+                    <!-- Dragon Tech Master -->
+                    <div class="position-absolute" style="top: 20px; right: 30px; z-index: 10;">
+                        <div class="mascot-tech-container position-relative">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" class="mascot-large" id="techMascot" onclick="showTechMascotMessage()" style="width: 80px; height: 80px; filter: drop-shadow(0 8px 20px rgba(148, 0, 211, 0.4)); transition: all 0.3s ease; animation: mascotBreathe 5s ease-in-out infinite; cursor: pointer;">
+                            <div class="speech-bubble tech-bubble" id="techBubble" style="position: absolute; top: -70px; right: 0; background: white; border: 2px solid #9400D3; border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 12px rgba(148, 0, 211, 0.2); font-size: 14px; font-weight: 600; color: #2D3748; opacity: 0; transition: all 0.3s ease; max-width: 300px; z-index: 10;">
+                                <span id="techMessage">Chào mừng đến Dragon Tech Lab! 🐲⚡</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center justify-content-center mb-3">
+                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 60px; height: 60px; margin-right: 20px; filter: drop-shadow(0 4px 12px rgba(148, 0, 211, 0.3));">
+                        <div>
+                            <h2 class="mb-1" style="background: linear-gradient(135deg, #9400D3 0%, #8A2BE2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"><i class="fas fa-magic"></i> Dragon Tech Lab</h2>
+                            <p class="text-muted mb-0">Khám phá các tính năng AI tiên tiến của Dragon Kingdom</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Features Grid -->
+        <div class="row mb-4">
+            <!-- Speech Recognition -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 feature-card" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 20, 147, 0.2); border-radius: 20px; overflow: hidden;">
+                    <div class="card-header" style="background: linear-gradient(135deg, #FF1493 0%, #C71585 100%); color: white; text-align: center; padding: 20px;">
+                        <div class="d-flex align-items-center justify-content-center mb-2">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 40px; height: 40px; margin-right: 15px;">
+                            <h4 class="mb-0"><i class="fas fa-microphone"></i> Dragon Speech AI</h4>
+                        </div>
+                        <p class="mb-0 small">Trí tuệ nhân tạo nhận diện giọng nói</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <div class="speech-visual" id="speechVisual" style="width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(135deg, #FF1493 0%, #C71585 100%); margin: 0 auto; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                                <i class="fas fa-microphone fa-3x text-white" id="micIcon"></i>
+                                <div class="pulse-ring" style="position: absolute; width: 100%; height: 100%; border: 3px solid rgba(255, 20, 147, 0.3); border-radius: 50%; animation: pulse 2s infinite;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="speech-controls text-center">
+                            <button class="btn btn-lg mb-3" id="speechBtn" onclick="toggleSpeechRecognition()" style="background: linear-gradient(135deg, #FF1493 0%, #C71585 100%); border: none; color: white; font-weight: 600; border-radius: 16px; padding: 15px 30px; width: 100%;">
+                                <i class="fas fa-microphone" id="speechIcon"></i> Bắt đầu nói
+                            </button>
+                            
+                            <div class="speech-result" id="speechResult" style="min-height: 80px; background: rgba(255, 20, 147, 0.1); border-radius: 12px; padding: 15px; margin-bottom: 15px;">
+                                <p class="text-muted mb-0">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                    Dragon sẵn sàng nghe bạn nói...
+                                </p>
+                            </div>
+                            
+                            <div class="speech-stats">
+                                <div class="row g-2">
+                                    <div class="col-4">
+                                        <div class="text-center">
+                                            <div class="fw-bold text-primary" id="pronunciationScore">0%</div>
+                                            <small class="text-muted">Phát âm</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="text-center">
+                                            <div class="fw-bold text-success" id="accuracyScore">0%</div>
+                                            <small class="text-muted">Chính xác</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="text-center">
+                                            <div class="fw-bold text-warning" id="fluencyScore">0%</div>
+                                            <small class="text-muted">Lưu loát</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Audio Learning -->
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 feature-card" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 140, 0, 0.2); border-radius: 20px; overflow: hidden;">
+                    <div class="card-header" style="background: linear-gradient(135deg, #FF8C00 0%, #FF7F50 100%); color: white; text-align: center; padding: 20px;">
+                        <div class="d-flex align-items-center justify-content-center mb-2">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 40px; height: 40px; margin-right: 15px;">
+                            <h4 class="mb-0"><i class="fas fa-headphones"></i> Dragon Audio Studio</h4>
+                        </div>
+                        <p class="mb-0 small">Học phát âm chuẩn với Dragon</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="audio-playlist mb-4">
+                            <h6 class="mb-3">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                Bài học âm thanh
+                            </h6>
+                            <div class="list-group" id="audioPlaylist">
+                                <div class="list-group-item audio-item d-flex align-items-center" data-audio-id="1" onclick="playAudio(1)">
+                                    <div class="audio-icon me-3" style="width: 40px; height: 40px; background: linear-gradient(135deg, #FF8C00, #FF7F50); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <i class="fas fa-play" id="playIcon1"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold">Phát âm cơ bản</div>
+                                        <small class="text-muted">Học các âm cơ bản trong tiếng Anh</small>
+                                    </div>
+                                    <span class="badge bg-success">2:30</span>
+                                </div>
+                                
+                                <div class="list-group-item audio-item d-flex align-items-center" data-audio-id="2" onclick="playAudio(2)">
+                                    <div class="audio-icon me-3" style="width: 40px; height: 40px; background: linear-gradient(135deg, #FF8C00, #FF7F50); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <i class="fas fa-play" id="playIcon2"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold">Ngữ điệu câu hỏi</div>
+                                        <small class="text-muted">Thực hành ngữ điệu trong câu hỏi</small>
+                                    </div>
+                                    <span class="badge bg-warning">3:15</span>
+                                </div>
+                                
+                                <div class="list-group-item audio-item d-flex align-items-center" data-audio-id="3" onclick="playAudio(3)">
+                                    <div class="audio-icon me-3" style="width: 40px; height: 40px; background: linear-gradient(135deg, #FF8C00, #FF7F50); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <i class="fas fa-play" id="playIcon3"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="fw-bold">Hội thoại thực tế</div>
+                                        <small class="text-muted">Luyện tập hội thoại hàng ngày</small>
+                                    </div>
+                                    <span class="badge bg-info">4:00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Audio Player -->
+                        <div class="audio-player" id="audioPlayer" style="background: rgba(255, 140, 0, 0.1); border-radius: 12px; padding: 15px; display: none;">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <div class="d-flex align-items-center">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                    <span class="fw-bold" id="currentTrackTitle">Đang phát...</span>
+                                </div>
+                                <button class="btn btn-sm btn-outline-danger" onclick="stopAudio()">
+                                    <i class="fas fa-stop"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="progress mb-2" style="height: 8px;">
+                                <div class="progress-bar" role="progressbar" style="width: 0%; background: linear-gradient(135deg, #FF8C00, #FF7F50);" id="audioProgress"></div>
+                            </div>
+                            
+                            <div class="d-flex align-items-center justify-content-between">
+                                <small class="text-muted" id="currentTime">0:00</small>
+                                <div class="audio-controls">
+                                    <button class="btn btn-sm btn-outline-primary me-1" onclick="adjustSpeed(-0.25)">
+                                        <i class="fas fa-backward"></i> 0.75x
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary me-1" onclick="adjustSpeed(0)" id="speedBtn">
+                                        1x
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="adjustSpeed(0.25)">
+                                        1.25x <i class="fas fa-forward"></i>
+                                    </button>
+                                </div>
+                                <small class="text-muted" id="totalTime">0:00</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress Tracking -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-header" style="background: transparent; border-bottom: 1px solid rgba(0, 0, 0, 0.1);">
+                        <div class="d-flex align-items-center">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-right: 10px;">
+                            <h5 class="mb-0"><i class="fas fa-chart-line"></i> Dragon Progress Analytics</h5>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <div class="text-center">
+                                    <div class="feature-stat-icon mb-2" style="width: 60px; height: 60px; background: linear-gradient(135deg, #9400D3, #8A2BE2); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <i class="fas fa-microphone-alt"></i>
+                                    </div>
+                                    <div class="fs-4 fw-bold text-primary" id="totalSpeechSessions">0</div>
+                                    <small class="text-muted">Phiên nói</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="text-center">
+                                    <div class="feature-stat-icon mb-2" style="width: 60px; height: 60px; background: linear-gradient(135deg, #FF1493, #C71585); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <i class="fas fa-volume-up"></i>
+                                    </div>
+                                    <div class="fs-4 fw-bold text-success" id="avgPronunciation">0%</div>
+                                    <small class="text-muted">Phát âm TB</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="text-center">
+                                    <div class="feature-stat-icon mb-2" style="width: 60px; height: 60px; background: linear-gradient(135deg, #FF8C00, #FF7F50); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <i class="fas fa-headphones"></i>
+                                    </div>
+                                    <div class="fs-4 fw-bold text-warning" id="totalListeningTime">0h</div>
+                                    <small class="text-muted">Thời gian nghe</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="text-center">
+                                    <div class="feature-stat-icon mb-2" style="width: 60px; height: 60px; background: linear-gradient(135deg, #32CD32, #228B22); border-radius: 50%; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: white;">
+                                        <i class="fas fa-trophy"></i>
+                                    </div>
+                                    <div class="fs-4 fw-bold text-info" id="speechAchievements">0</div>
+                                    <small class="text-muted">Thành tích nói</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes mascotBreathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes mascotCelebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.2); opacity: 0; }
+        }
+        
+        @keyframes waveAnimation {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.5); }
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #9400D3;
+        }
+        
+        .speech-bubble.show {
+            opacity: 1 !important;
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(148, 0, 211, 0.3);
+        }
+        
+        .audio-item {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none !important;
+            border-radius: 8px !important;
+            margin-bottom: 8px;
+        }
+        
+        .audio-item:hover {
+            background: rgba(255, 140, 0, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .audio-item.playing {
+            background: rgba(255, 140, 0, 0.2);
+            border-left: 4px solid #FF8C00 !important;
+        }
+        
+        .speech-visual.recording {
+            animation: pulse 1s infinite;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4ecdc4 100%);
+            background-attachment: fixed;
+            color: #2D3748;
+            font-family: 'Nunito', sans-serif;
+        }
+    </style>
+    
+    <script>
+        // Advanced Features System
+        let techBubbleVisible = false;
+        let isRecording = false;
+        let currentAudio = null;
+        let currentAudioId = null;
+        let speechRecognition = null;
+        let audioSpeed = 1.0;
+        
+        function showTechMascotMessage() {
+            const techBubble = document.getElementById('techBubble');
+            const techMascot = document.getElementById('techMascot');
+            
+            if (!techBubble) return;
+            
+            const messages = [
+                'Chào mừng đến Dragon Tech Lab! 🐲⚡',
+                'AI Dragon sẽ giúp bạn học phát âm hoàn hảo! 🎯',
+                'Công nghệ nhận diện giọng nói siêu thông minh! 🤖',
+                'Hãy nói để Dragon đánh giá phát âm của bạn! 🎤',
+                'Audio Studio giúp bạn nghe chuẩn, nói chuẩn! 🎧',
+                'Dragon sử dụng AI để phân tích giọng nói! 🧠',
+                'Công nghệ tương lai ngay trong tầm tay! 🚀'
+            ];
+            
+            if (techBubbleVisible) {
+                techBubble.classList.remove('show');
+                techBubbleVisible = false;
+            } else {
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                document.getElementById('techMessage').textContent = randomMessage;
+                
+                techBubble.classList.add('show');
+                techBubbleVisible = true;
+                
+                // Add celebration animation
+                techMascot.style.animation = 'mascotCelebrate 1s ease-in-out';
+                setTimeout(() => {
+                    techMascot.style.animation = 'mascotBreathe 5s ease-in-out infinite';
+                }, 1000);
+                
+                // Auto hide after 5 seconds
+                setTimeout(() => {
+                    if (techBubbleVisible) {
+                        techBubble.classList.remove('show');
+                        techBubbleVisible = false;
+                    }
+                }, 5000);
+            }
+        }
+        
+        // Speech Recognition Functions
+        function toggleSpeechRecognition() {
+            if (isRecording) {
+                stopSpeechRecognition();
+            } else {
+                startSpeechRecognition();
+            }
+        }
+        
+        function startSpeechRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Trình duyệt không hỗ trợ Speech Recognition!');
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            speechRecognition = new SpeechRecognition();
+            
+            speechRecognition.continuous = false;
+            speechRecognition.interimResults = true;
+            speechRecognition.lang = 'en-US';
+            
+            speechRecognition.onstart = function() {
+                isRecording = true;
+                updateSpeechUI();
+                
+                // Show mascot encouragement
+                const techMessage = document.getElementById('techMessage');
+                const techBubble = document.getElementById('techBubble');
+                
+                techMessage.textContent = 'Dragon đang nghe bạn nói! Hãy nói rõ ràng! 🎤✨';
+                techBubble.classList.add('show');
+                techBubbleVisible = true;
+            };
+            
+            speechRecognition.onresult = function(event) {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                
+                document.getElementById('speechResult').innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                        <div>
+                            <strong>Bạn đã nói:</strong><br>
+                            "${transcript}"
+                        </div>
+                    </div>
+                `;
+            };
+            
+            speechRecognition.onend = function() {
+                isRecording = false;
+                updateSpeechUI();
+                analyzeSpeech();
+            };
+            
+            speechRecognition.onerror = function(event) {
+                isRecording = false;
+                updateSpeechUI();
+                
+                document.getElementById('speechResult').innerHTML = `
+                    <div class="text-danger">
+                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                        Lỗi: ${event.error}
+                    </div>
+                `;
+            };
+            
+            speechRecognition.start();
+        }
+        
+        function stopSpeechRecognition() {
+            if (speechRecognition) {
+                speechRecognition.stop();
+            }
+            isRecording = false;
+            updateSpeechUI();
+        }
+        
+        function updateSpeechUI() {
+            const speechBtn = document.getElementById('speechBtn');
+            const speechIcon = document.getElementById('speechIcon');
+            const speechVisual = document.getElementById('speechVisual');
+            const micIcon = document.getElementById('micIcon');
+            
+            if (isRecording) {
+                speechBtn.innerHTML = '<i class="fas fa-stop" id="speechIcon"></i> Dừng ghi âm';
+                speechBtn.style.background = 'linear-gradient(135deg, #DC3545 0%, #C82333 100%)';
+                speechVisual.classList.add('recording');
+                micIcon.className = 'fas fa-stop fa-3x text-white';
+            } else {
+                speechBtn.innerHTML = '<i class="fas fa-microphone" id="speechIcon"></i> Bắt đầu nói';
+                speechBtn.style.background = 'linear-gradient(135deg, #FF1493 0%, #C71585 100%)';
+                speechVisual.classList.remove('recording');
+                micIcon.className = 'fas fa-microphone fa-3x text-white';
+            }
+        }
+        
+        async function analyzeSpeech() {
+            // Simulate speech analysis
+            const pronunciationScore = Math.floor(Math.random() * 30) + 70; // 70-100%
+            const accuracyScore = Math.floor(Math.random() * 25) + 75; // 75-100%
+            const fluencyScore = Math.floor(Math.random() * 35) + 65; // 65-100%
+            
+            // Animate score updates
+            animateScore('pronunciationScore', pronunciationScore);
+            animateScore('accuracyScore', accuracyScore);
+            animateScore('fluencyScore', fluencyScore);
+            
+            // Update overall stats
+            updateSpeechStats();
+            
+            // Show mascot feedback
+            setTimeout(() => {
+                const techMessage = document.getElementById('techMessage');
+                const techBubble = document.getElementById('techBubble');
+                
+                const avgScore = Math.round((pronunciationScore + accuracyScore + fluencyScore) / 3);
+                let feedback = '';
+                
+                if (avgScore >= 90) {
+                    feedback = '🌟 Xuất sắc! Phát âm của bạn rất tuyệt vời! 🏆';
+                } else if (avgScore >= 80) {
+                    feedback = '👍 Tốt lắm! Bạn đang tiến bộ rất nhanh! 💪';
+                } else if (avgScore >= 70) {
+                    feedback = '📈 Khá ổn! Hãy luyện tập thêm để hoàn thiện! 🎯';
+                } else {
+                    feedback = '💪 Đừng nản lòng! Luyện tập sẽ giúp bạn tiến bộ! 🌟';
+                }
+                
+                techMessage.textContent = feedback;
+                techBubble.classList.add('show');
+                techBubbleVisible = true;
+                
+                setTimeout(() => {
+                    if (techBubbleVisible) {
+                        techBubble.classList.remove('show');
+                        techBubbleVisible = false;
+                    }
+                }, 4000);
+            }, 1000);
+        }
+        
+        function animateScore(elementId, targetScore) {
+            const element = document.getElementById(elementId);
+            let currentScore = 0;
+            const increment = targetScore / 20;
+            
+            const interval = setInterval(() => {
+                currentScore += increment;
+                if (currentScore >= targetScore) {
+                    currentScore = targetScore;
+                    clearInterval(interval);
+                }
+                element.textContent = Math.round(currentScore) + '%';
+            }, 50);
+        }
+        
+        // Audio Functions
+        function playAudio(audioId) {
+            // Stop current audio if playing
+            if (currentAudio) {
+                stopAudio();
+            }
+            
+            currentAudioId = audioId;
+            
+            // Update UI
+            document.querySelectorAll('.audio-item').forEach(item => {
+                item.classList.remove('playing');
+                const icon = item.querySelector('i');
+                icon.className = 'fas fa-play';
+            });
+            
+            const currentItem = document.querySelector(`[data-audio-id="${audioId}"]`);
+            currentItem.classList.add('playing');
+            const currentIcon = currentItem.querySelector('i');
+            currentIcon.className = 'fas fa-pause';
+            
+            // Show audio player
+            document.getElementById('audioPlayer').style.display = 'block';
+            
+            // Get track info
+            const trackTitle = currentItem.querySelector('.fw-bold').textContent;
+            document.getElementById('currentTrackTitle').textContent = trackTitle;
+            
+            // Simulate audio playback
+            simulateAudioPlayback(audioId);
+            
+            // Show mascot message
+            const techMessage = document.getElementById('techMessage');
+            const techBubble = document.getElementById('techBubble');
+            
+            techMessage.textContent = `🎧 Dragon đang phát "${trackTitle}"! Nghe và học theo nhé! 🎵`;
+            techBubble.classList.add('show');
+            techBubbleVisible = true;
+            
+            setTimeout(() => {
+                if (techBubbleVisible) {
+                    techBubble.classList.remove('show');
+                    techBubbleVisible = false;
+                }
+            }, 3000);
+        }
+        
+        function stopAudio() {
+            if (currentAudio) {
+                currentAudio = null;
+            }
+            
+            // Reset UI
+            document.querySelectorAll('.audio-item').forEach(item => {
+                item.classList.remove('playing');
+                const icon = item.querySelector('i');
+                icon.className = 'fas fa-play';
+            });
+            
+            document.getElementById('audioPlayer').style.display = 'none';
+            currentAudioId = null;
+        }
+        
+        function simulateAudioPlayback(audioId) {
+            const durations = { 1: 150, 2: 195, 3: 240 }; // seconds
+            const duration = durations[audioId] || 180;
+            let currentTime = 0;
+            
+            const updateProgress = () => {
+                if (currentAudioId !== audioId) return;
+                
+                currentTime += 1;
+                const progress = (currentTime / duration) * 100;
+                
+                document.getElementById('audioProgress').style.width = progress + '%';
+                document.getElementById('currentTime').textContent = formatTime(currentTime);
+                document.getElementById('totalTime').textContent = formatTime(duration);
+                
+                if (currentTime >= duration) {
+                    stopAudio();
+                    return;
+                }
+                
+                setTimeout(updateProgress, 1000 / audioSpeed); // Adjust for speed
+            };
+            
+            updateProgress();
+        }
+        
+        function adjustSpeed(change) {
+            if (change === 0) {
+                audioSpeed = 1.0;
+            } else {
+                audioSpeed += change;
+                audioSpeed = Math.max(0.5, Math.min(2.0, audioSpeed));
+            }
+            
+            document.getElementById('speedBtn').textContent = audioSpeed + 'x';
+        }
+        
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        function updateSpeechStats() {
+            // Simulate updating stats
+            const totalSessions = parseInt(document.getElementById('totalSpeechSessions').textContent) + 1;
+            document.getElementById('totalSpeechSessions').textContent = totalSessions;
+            
+            // Update listening time (simulate)
+            const currentHours = parseInt(document.getElementById('totalListeningTime').textContent.replace('h', ''));
+            document.getElementById('totalListeningTime').textContent = (currentHours + 0.1).toFixed(1) + 'h';
+        }
+        
+        // Page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load user stats
+            loadAdvancedFeatureStats();
+            
+            // Welcome message
+            setTimeout(() => {
+                const techBubble = document.getElementById('techBubble');
+                if (techBubble && !techBubbleVisible) {
+                    techBubble.classList.add('show');
+                    techBubbleVisible = true;
+                    
+                    setTimeout(() => {
+                        if (techBubbleVisible) {
+                            techBubble.classList.remove('show');
+                            techBubbleVisible = false;
+                        }
+                    }, 5000);
+                }
+            }, 2000);
+        });
+        
+        async function loadAdvancedFeatureStats() {
+            try {
+                // Load speech statistics
+                const speechResponse = await fetch('/api/speech/statistics');
+                const speechData = await speechResponse.json();
+                
+                if (speechData.success) {
+                    document.getElementById('totalSpeechSessions').textContent = speechData.totalSessions || 0;
+                    document.getElementById('avgPronunciation').textContent = (speechData.avgPronunciation || 0) + '%';
+                    document.getElementById('totalListeningTime').textContent = (speechData.totalListeningTime || 0) + 'h';
+                    document.getElementById('speechAchievements').textContent = speechData.achievements || 0;
+                }
+            } catch (error) {
+                console.error('Error loading advanced feature stats:', error);
+            }
+        }
+    </script>
+    
+    <footer th:replace="layout/base :: footer"></footer>
+</body>
+</html>

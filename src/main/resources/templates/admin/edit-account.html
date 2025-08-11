@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head}">
+    <title>Chỉnh sửa Tài khoản - Brainio</title>
+</head>
+<body>
+    <nav th:replace="~{layout/base :: nav}"></nav>
+    
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-header position-relative" style="background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%); color: white; border-radius: 20px 20px 0 0; padding: 30px;">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 50px; height: 50px; margin-right: 20px; filter: drop-shadow(0 4px 12px rgba(255, 255, 255, 0.2));">
+                                <div>
+                                    <h3><i class="fas fa-user-edit"></i> Chỉnh sửa Tài khoản</h3>
+                                    <p class="mb-0 opacity-75">Cập nhật thông tin và quyền hạn của tài khoản</p>
+                                </div>
+                            </div>
+                            <a href="/admin/accounts" class="btn btn-light">
+                                <i class="fas fa-arrow-left"></i> Quay lại
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Alert Messages -->
+                        <div th:if="${error}" class="alert alert-danger" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <span th:text="${error}">Error message</span>
+                        </div>
+                        
+                        <div th:if="${success}" class="alert alert-success" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <span th:text="${success}">Success message</span>
+                        </div>
+
+                        <!-- Form chỉnh sửa tài khoản -->
+                        <form th:action="@{/admin/accounts/{id}/edit(id=${account.id})}" method="post" th:object="${account}">
+                            <div class="row">
+                                <!-- Thông tin cá nhân -->
+                                <div class="col-md-6">
+                                    <h5 class="mb-3">
+                                        <i class="fas fa-user text-primary"></i> Thông tin cá nhân
+                                    </h5>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Tên *</label>
+                                        <input type="text" class="form-control" th:field="*{firstName}" required>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('firstName')}">
+                                            <span th:errors="*{firstName}">Error</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Họ *</label>
+                                        <input type="text" class="form-control" th:field="*{lastName}" required>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('lastName')}">
+                                            <span th:errors="*{lastName}">Error</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Tên đăng nhập *</label>
+                                        <input type="text" class="form-control" th:field="*{username}" required readonly>
+                                        <small class="text-muted">Tên đăng nhập không thể thay đổi</small>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Email *</label>
+                                        <input type="email" class="form-control" th:field="*{email}" required>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}">
+                                            <span th:errors="*{email}">Error</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Số điện thoại</label>
+                                        <input type="tel" class="form-control" th:field="*{phone}" placeholder="+84...">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Ngày sinh</label>
+                                        <input type="date" class="form-control" th:field="*{dateOfBirth}">
+                                    </div>
+                                </div>
+                                
+                                <!-- Thông tin tài khoản -->
+                                <div class="col-md-6">
+                                    <h5 class="mb-3">
+                                        <i class="fas fa-shield-alt text-success"></i> Thông tin tài khoản
+                                    </h5>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Vai trò *</label>
+                                        <select class="form-select" th:field="*{role}" required>
+                                            <option value="">Chọn vai trò</option>
+                                            <option value="STUDENT">Người học</option>
+                                            <option value="LESSON_MANAGER">Lesson Manager</option>
+                                            <option value="STUDENT_MANAGER">Student Manager</option>
+                                            <option value="ADMIN">Admin</option>
+                                        </select>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('role')}">
+                                            <span th:errors="*{role}">Error</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Phòng ban</label>
+                                        <input type="text" class="form-control" th:field="*{department}" placeholder="Ví dụ: Giáo dục, Kỹ thuật...">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Chức vụ</label>
+                                        <input type="text" class="form-control" th:field="*{position}" placeholder="Ví dụ: Giáo viên, Trợ giảng...">
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Mô tả</label>
+                                        <textarea class="form-control" th:field="*{bio}" rows="3" placeholder="Giới thiệu về bản thân..."></textarea>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Quốc gia</label>
+                                        <select class="form-select" th:field="*{country}">
+                                            <option value="">Chọn quốc gia</option>
+                                            <option value="VN">Việt Nam</option>
+                                            <option value="US">Hoa Kỳ</option>
+                                            <option value="UK">Vương quốc Anh</option>
+                                            <option value="CA">Canada</option>
+                                            <option value="AU">Úc</option>
+                                            <option value="JP">Nhật Bản</option>
+                                            <option value="KR">Hàn Quốc</option>
+                                            <option value="CN">Trung Quốc</option>
+                                            <option value="SG">Singapore</option>
+                                            <option value="TH">Thái Lan</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Quyền hạn -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5 class="mb-3">
+                                        <i class="fas fa-key text-warning"></i> Quyền hạn
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{canManageCourses}">
+                                                <label class="form-check-label">Quản lý khóa học</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{canManageLessons}">
+                                                <label class="form-check-label">Quản lý bài học</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{canManageStudents}">
+                                                <label class="form-check-label">Quản lý người học</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{canViewReports}">
+                                                <label class="form-check-label">Xem báo cáo</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{canManageUsers}">
+                                                <label class="form-check-label">Quản lý người dùng</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{canManageSystem}">
+                                                <label class="form-check-label">Quản lý hệ thống</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{canAccessAdminPanel}">
+                                                <label class="form-check-label">Truy cập Admin Panel</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{canExportData}">
+                                                <label class="form-check-label">Xuất dữ liệu</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Trạng thái tài khoản -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5 class="mb-3">
+                                        <i class="fas fa-toggle-on text-info"></i> Trạng thái tài khoản
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{isActive}">
+                                                <label class="form-check-label">Tài khoản hoạt động</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{emailVerified}">
+                                                <label class="form-check-label">Email đã xác nhận</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{phoneVerified}">
+                                                <label class="form-check-label">Số điện thoại đã xác nhận</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{twoFactorEnabled}">
+                                                <label class="form-check-label">Bảo mật 2 lớp</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{notificationsEnabled}">
+                                                <label class="form-check-label">Bật thông báo</label>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" th:field="*{marketingEmails}">
+                                                <label class="form-check-label">Nhận email marketing</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Thông tin bổ sung -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <h5 class="mb-3">
+                                        <i class="fas fa-info-circle text-secondary"></i> Thông tin bổ sung
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Ngôn ngữ ưa thích</label>
+                                                <select class="form-select" th:field="*{preferredLanguage}">
+                                                    <option value="">Chọn ngôn ngữ</option>
+                                                    <option value="vi">Tiếng Việt</option>
+                                                    <option value="en">English</option>
+                                                    <option value="ja">日本語</option>
+                                                    <option value="ko">한국어</option>
+                                                    <option value="zh">中文</option>
+                                                    <option value="fr">Français</option>
+                                                    <option value="de">Deutsch</option>
+                                                    <option value="es">Español</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Múi giờ</label>
+                                                <select class="form-select" th:field="*{timezone}">
+                                                    <option value="">Chọn múi giờ</option>
+                                                    <option value="Asia/Ho_Chi_Minh">Asia/Ho_Chi_Minh (GMT+7)</option>
+                                                    <option value="UTC">UTC (GMT+0)</option>
+                                                    <option value="America/New_York">America/New_York (GMT-5)</option>
+                                                    <option value="Europe/London">Europe/London (GMT+0)</option>
+                                                    <option value="Asia/Tokyo">Asia/Tokyo (GMT+9)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Ghi chú</label>
+                                        <textarea class="form-control" th:field="*{notes}" rows="3" placeholder="Ghi chú về tài khoản này..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Nút hành động -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <button type="button" class="btn btn-outline-danger" onclick="deleteAccount()">
+                                                <i class="fas fa-trash"></i> Xóa tài khoản
+                                            </button>
+                                            <button type="button" class="btn btn-outline-warning ms-2" onclick="resetPassword()">
+                                                <i class="fas fa-key"></i> Đặt lại mật khẩu
+                                            </button>
+                                        </div>
+                                        <div>
+                                            <a href="/admin/accounts" class="btn btn-secondary me-2">
+                                                <i class="fas fa-times"></i> Hủy
+                                            </a>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-save"></i> Lưu thay đổi
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+    
+    <script>
+        // Xác nhận xóa tài khoản
+        function deleteAccount() {
+            if (confirm('Bạn có chắc chắn muốn xóa tài khoản này? Hành động này không thể hoàn tác.')) {
+                // Implement delete logic
+                console.log('Deleting account...');
+                // Redirect to delete endpoint
+                window.location.href = `/admin/accounts/${accountId}/delete`;
+            }
+        }
+
+        // Xác nhận đặt lại mật khẩu
+        function resetPassword() {
+            if (confirm('Bạn có chắc chắn muốn đặt lại mật khẩu cho tài khoản này?')) {
+                // Implement password reset logic
+                console.log('Resetting password...');
+                // Show password reset form or call API
+                alert('Mật khẩu mới sẽ được gửi đến email của người dùng.');
+            }
+        }
+
+        // Validate form before submit
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const requiredFields = document.querySelectorAll('[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    field.classList.remove('is-invalid');
+                }
+            });
+            
+            if (!isValid) {
+                e.preventDefault();
+                alert('Vui lòng điền đầy đủ các trường bắt buộc.');
+            }
+        });
+
+        // Auto-save draft
+        let autoSaveTimer;
+        const formFields = document.querySelectorAll('input, select, textarea');
+        
+        formFields.forEach(field => {
+            field.addEventListener('input', function() {
+                clearTimeout(autoSaveTimer);
+                autoSaveTimer = setTimeout(() => {
+                    console.log('Auto-saving draft...');
+                    // Implement auto-save logic here
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,209 @@
+name: Mobile App Build & Deploy
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+
+env:
+  NODE_VERSION: '18'
+  EXPO_VERSION: 'latest'
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          cd brainio-expo
+          npm ci
+
+      - name: Run linting
+        run: |
+          cd brainio-expo
+          npm run lint
+
+      - name: Run type checking
+        run: |
+          cd brainio-expo
+          npx tsc --noEmit
+
+  build-android:
+    name: Build Android
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          cd brainio-expo
+          npm ci
+
+      - name: Install EAS CLI
+        run: |
+          cd brainio-expo
+          npm install -g @expo/cli
+
+      - name: Setup EAS
+        run: |
+          cd brainio-expo
+          echo ${{ secrets.EXPO_TOKEN }} | npx eas login
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build Android APK
+        run: |
+          cd brainio-expo
+          npx eas build --platform android --profile production --non-interactive
+
+      - name: Upload Android build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build
+          path: brainio-expo/*.apk
+
+  build-ios:
+    name: Build iOS
+    runs-on: macos-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          cd brainio-expo
+          npm ci
+
+      - name: Install EAS CLI
+        run: |
+          cd brainio-expo
+          npm install -g @expo/cli
+
+      - name: Setup EAS
+        run: |
+          cd brainio-expo
+          echo ${{ secrets.EXPO_TOKEN }} | npx eas login
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build iOS IPA
+        run: |
+          cd brainio-expo
+          npx eas build --platform ios --profile production --non-interactive
+
+      - name: Upload iOS build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build
+          path: brainio-expo/*.ipa
+
+  build-web:
+    name: Build Web
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          cd brainio-expo
+          npm ci
+
+      - name: Build web
+        run: |
+          cd brainio-expo
+          npx expo export:web
+
+      - name: Upload web build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: brainio-expo/web-build/
+
+  deploy-preview:
+    name: Deploy Preview
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          cd brainio-expo
+          npm ci
+
+      - name: Build preview
+        run: |
+          cd brainio-expo
+          npx expo export:web
+
+      - name: Deploy to preview environment
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./brainio-expo/web-build
+          destination_dir: preview
+
+  notify:
+    name: Notify Team
+    runs-on: ubuntu-latest
+    needs: [build-android, build-ios, build-web]
+    if: always()
+    steps:
+      - name: Notify on success
+        if: needs.build-android.result == 'success' && needs.build-ios.result == 'success' && needs.build-web.result == 'success'
+        run: |
+          echo "✅ All builds completed successfully!"
+          # Add your notification logic here (Slack, Discord, etc.)
+
+      - name: Notify on failure
+        if: needs.build-android.result == 'failure' || needs.build-ios.result == 'failure' || needs.build-web.result == 'failure'
+        run: |
+          echo "❌ Some builds failed!"
+          # Add your notification logic here (Slack, Discord, etc.)

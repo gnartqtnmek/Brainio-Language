@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/base :: head">
+    <title>Thử thách hằng ngày - Brainio</title>
+</head>
+<body>
+    <nav th:replace="layout/base :: nav"></nav>
+    
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm text-center" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 40px; position: relative; overflow: hidden;">
+                    <!-- Dragon Challenge Master -->
+                    <div class="position-absolute" style="top: 20px; right: 30px; z-index: 10;">
+                        <div class="mascot-challenges-container position-relative">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" class="mascot-large" id="challengesMascot" onclick="showChallengesMascotMessage()" style="width: 80px; height: 80px; filter: drop-shadow(0 8px 20px rgba(255, 69, 0, 0.4)); transition: all 0.3s ease; animation: mascotBreathe 5s ease-in-out infinite; cursor: pointer;">
+                            <div class="speech-bubble challenges-bubble" id="challengesBubble" style="position: absolute; top: -70px; right: 0; background: white; border: 2px solid #FF4500; border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 12px rgba(255, 69, 0, 0.2); font-size: 14px; font-weight: 600; color: #2D3748; opacity: 0; transition: all 0.3s ease; max-width: 300px; z-index: 10;">
+                                <span id="challengesMessage">Chào Dragon Warrior! Sẵn sàng chiến đấu hôm nay? 🐲⚔️</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center justify-content-center mb-3">
+                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 60px; height: 60px; margin-right: 20px; filter: drop-shadow(0 4px 12px rgba(255, 69, 0, 0.3));">
+                        <div>
+                            <h2 class="mb-1" style="background: linear-gradient(135deg, #FF4500 0%, #FF6347 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"><i class="fas fa-sword"></i> Dragon Daily Challenges</h2>
+                            <p class="text-muted mb-0">Thử thách hằng ngày để rèn luyện sức mạnh Dragon của bạn</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Current Date & Streak -->
+                    <div class="mt-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                    <span class="fs-5 fw-bold text-primary" id="currentDate"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                    <span class="fs-5 fw-bold text-warning">🔥 <span id="currentStreak">0</span> ngày liên tiếp</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Today's Progress -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-header" style="background: transparent; border-bottom: 1px solid rgba(0, 0, 0, 0.1);">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-right: 10px;">
+                                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Tiến độ hôm nay</h5>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 5px;">
+                                <span class="fw-bold text-success" id="completedChallenges">0</span>
+                                <span class="text-muted">/ <span id="totalChallenges">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="progress mb-3" style="height: 20px; border-radius: 10px; background: rgba(0, 0, 0, 0.1);">
+                            <div class="progress-bar" role="progressbar" style="width: 0%; background: linear-gradient(135deg, #FF4500 0%, #FF6347 100%); border-radius: 10px;" id="dailyProgress">0%</div>
+                        </div>
+                        <div class="text-center">
+                            <small class="text-muted">Hoàn thành tất cả thử thách để nhận Dragon Power bonus! ⚡</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Challenges Grid -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-header" style="background: transparent; border-bottom: 1px solid rgba(0, 0, 0, 0.1);">
+                        <div class="d-flex align-items-center">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-right: 10px;">
+                            <h5 class="mb-0"><i class="fas fa-fire"></i> Thử thách Dragon hôm nay</h5>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="challengesGrid" class="row">
+                            <!-- Challenges will be loaded here -->
+                        </div>
+                        
+                        <div id="loadingChallenges" class="text-center py-5">
+                            <div class="spinner-border text-danger" role="status">
+                                <span class="visually-hidden">Đang tải...</span>
+                            </div>
+                            <p class="mt-3 text-muted">Dragon đang chuẩn bị thử thách cho bạn...</p>
+                        </div>
+                        
+                        <div id="noChallenges" class="text-center py-5" style="display: none;">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 100px; height: 100px; margin-bottom: 20px; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.1));">
+                            <h5 class="text-muted">Hôm nay chưa có thử thách nào!</h5>
+                            <p class="text-muted">Hãy quay lại vào ngày mai để nhận thử thách mới! 🐲</p>
+                        </div>
+                        
+                        <div id="allChallengesCompleted" class="text-center py-5" style="display: none;">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 120px; height: 120px; margin-bottom: 20px; filter: drop-shadow(0 4px 12px rgba(255, 215, 0, 0.3));">
+                            <h4 class="text-success">🎉 Xuất sắc! Dragon Warrior! 🎉</h4>
+                            <p class="text-muted">Bạn đã hoàn thành tất cả thử thách hôm nay!</p>
+                            <div class="mt-3">
+                                <span class="badge fs-6" style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: white; padding: 10px 20px; border-radius: 12px;">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 8px;">
+                                    +<span id="bonusPoints">0</span> Dragon Points!
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes mascotBreathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes mascotCelebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 4px 15px rgba(255, 69, 0, 0.3); }
+            50% { box-shadow: 0 4px 25px rgba(255, 69, 0, 0.6); }
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #FF4500;
+        }
+        
+        .speech-bubble.show {
+            opacity: 1 !important;
+        }
+        
+        .challenge-card {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .challenge-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .challenge-card.completed {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(21, 128, 61, 0.1) 100%) !important;
+            border-color: #22C55E !important;
+        }
+        
+        .challenge-card.available:hover {
+            animation: pulseGlow 2s infinite;
+        }
+        
+        .challenge-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            position: relative;
+        }
+        
+        .challenge-icon.completed {
+            background: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
+            color: white;
+        }
+        
+        .challenge-icon.available {
+            background: linear-gradient(135deg, #FF4500 0%, #FF6347 100%);
+            color: white;
+        }
+        
+        .challenge-icon.locked {
+            background: #E5E7EB;
+            color: #9CA3AF;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4ecdc4 100%);
+            background-attachment: fixed;
+            color: #2D3748;
+            font-family: 'Nunito', sans-serif;
+        }
+    </style>
+    
+    <script>
+        // Daily Challenges System
+        let challengesBubbleVisible = false;
+        let todaysChallenges = [];
+        let userChallenges = [];
+        
+        function showChallengesMascotMessage() {
+            const challengesBubble = document.getElementById('challengesBubble');
+            const challengesMascot = document.getElementById('challengesMascot');
+            
+            if (!challengesBubble) return;
+            
+            const messages = [
+                'Chào Dragon Warrior! Sẵn sàng chiến đấu hôm nay? 🐲⚔️',
+                'Thử thách là cách tốt nhất để rèn luyện sức mạnh! 💪',
+                'Mỗi ngày hoàn thành thử thách, Dragon power tăng lên! 🔥',
+                'Streak càng dài, phần thưởng càng lớn! ⚡',
+                'Đừng bỏ lỡ ngày nào, hãy duy trì động lực! 🌟',
+                'Thử thách khó làm bạn mạnh mẽ hơn! 🏆',
+                'Dragon Kingdom tin tưởng vào sức mạnh của bạn! 👑'
+            ];
+            
+            if (challengesBubbleVisible) {
+                challengesBubble.classList.remove('show');
+                challengesBubbleVisible = false;
+            } else {
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                document.getElementById('challengesMessage').textContent = randomMessage;
+                
+                challengesBubble.classList.add('show');
+                challengesBubbleVisible = true;
+                
+                // Add celebration animation
+                challengesMascot.style.animation = 'mascotCelebrate 1s ease-in-out';
+                setTimeout(() => {
+                    challengesMascot.style.animation = 'mascotBreathe 5s ease-in-out infinite';
+                }, 1000);
+                
+                // Auto hide after 5 seconds
+                setTimeout(() => {
+                    if (challengesBubbleVisible) {
+                        challengesBubble.classList.remove('show');
+                        challengesBubbleVisible = false;
+                    }
+                }, 5000);
+            }
+        }
+        
+        // Load challenges from API
+        async function loadChallenges() {
+            try {
+                // Load today's challenges
+                const todaysResponse = await fetch('/api/daily-challenges');
+                const todaysData = await todaysResponse.json();
+                todaysChallenges = todaysData.challenges || [];
+                
+                // Load user's challenge progress
+                const userResponse = await fetch('/api/user/daily-challenges');
+                const userData = await userResponse.json();
+                userChallenges = userData.challenges || [];
+                
+                updateProgress();
+                renderChallenges();
+                
+            } catch (error) {
+                console.error('Error loading challenges:', error);
+                document.getElementById('loadingChallenges').style.display = 'none';
+                document.getElementById('noChallenges').style.display = 'block';
+            }
+        }
+        
+        function updateProgress() {
+            const completedCount = userChallenges.filter(uc => uc.completed).length;
+            const totalCount = todaysChallenges.length;
+            const progressPercentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+            
+            document.getElementById('completedChallenges').textContent = completedCount;
+            document.getElementById('totalChallenges').textContent = totalCount;
+            document.getElementById('dailyProgress').style.width = progressPercentage + '%';
+            document.getElementById('dailyProgress').textContent = progressPercentage + '%';
+            
+            // Update current date
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('vi-VN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long', 
+                day: 'numeric'
+            });
+            
+            // Show completion message if all done
+            if (completedCount === totalCount && totalCount > 0) {
+                document.getElementById('allChallengesCompleted').style.display = 'block';
+                document.getElementById('bonusPoints').textContent = totalCount * 10; // 10 points per challenge
+            }
+        }
+        
+        function renderChallenges() {
+            const grid = document.getElementById('challengesGrid');
+            const loading = document.getElementById('loadingChallenges');
+            const noChallenges = document.getElementById('noChallenges');
+            
+            loading.style.display = 'none';
+            
+            if (todaysChallenges.length === 0) {
+                noChallenges.style.display = 'block';
+                return;
+            }
+            
+            grid.innerHTML = '';
+            
+            todaysChallenges.forEach(challenge => {
+                const userChallenge = userChallenges.find(uc => uc.challenge.id === challenge.id);
+                const isCompleted = userChallenge && userChallenge.completed;
+                const isStarted = userChallenge && !userChallenge.completed;
+                
+                const card = document.createElement('div');
+                card.className = 'col-md-6 col-lg-4 mb-4';
+                card.innerHTML = `
+                    <div class="challenge-card card h-100 ${isCompleted ? 'completed' : 'available'}" style="background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 16px; text-align: center;">
+                        <div class="card-body">
+                            <div class="challenge-icon ${isCompleted ? 'completed' : 'available'}">
+                                ${isCompleted ? '✅' : challenge.icon || '🎯'}
+                            </div>
+                            <h6 class="card-title ${isCompleted ? 'text-success' : 'text-dark'}">${challenge.title}</h6>
+                            <p class="card-text small text-muted">${challenge.description}</p>
+                            
+                            <div class="mt-3">
+                                <div class="d-flex align-items-center justify-content-center mb-2">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 16px; height: 16px; margin-right: 4px;">
+                                    <span class="fw-bold text-warning">+${challenge.points || 0} điểm</span>
+                                </div>
+                                
+                                ${isCompleted ? 
+                                    `<span class="badge bg-success">✨ Hoàn thành</span>` :
+                                    isStarted ?
+                                    `<div class="mb-2">
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-warning" style="width: ${userChallenge.progress || 0}%"></div>
+                                        </div>
+                                        <small class="text-muted">${userChallenge.progress || 0}% hoàn thành</small>
+                                    </div>
+                                    <button class="btn btn-warning btn-sm" onclick="continueChallenge(${challenge.id})">
+                                        <i class="fas fa-play"></i> Tiếp tục
+                                    </button>` :
+                                    `<button class="btn btn-danger btn-sm" onclick="startChallenge(${challenge.id})" style="background: linear-gradient(135deg, #FF4500 0%, #FF6347 100%); border: none;">
+                                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 16px; height: 16px; margin-right: 4px;">
+                                        <i class="fas fa-sword"></i> Bắt đầu
+                                    </button>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        async function startChallenge(challengeId) {
+            try {
+                const response = await fetch(`/api/daily-challenges/${challengeId}/start`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    // Show mascot encouragement
+                    const challengesMessage = document.getElementById('challengesMessage');
+                    const challengesBubble = document.getElementById('challengesBubble');
+                    
+                    challengesMessage.textContent = 'Tuyệt vời! Dragon Warrior đã sẵn sàng chiến đấu! 🔥⚔️';
+                    challengesBubble.classList.add('show');
+                    challengesBubbleVisible = true;
+                    
+                    // Redirect to challenge
+                    setTimeout(() => {
+                        window.location.href = data.redirectUrl || '/courses';
+                    }, 2000);
+                } else {
+                    alert('Có lỗi xảy ra khi bắt đầu thử thách');
+                }
+            } catch (error) {
+                console.error('Error starting challenge:', error);
+                alert('Có lỗi xảy ra khi bắt đầu thử thách');
+            }
+        }
+        
+        function continueChallenge(challengeId) {
+            // Similar to start but for continuing
+            startChallenge(challengeId);
+        }
+        
+        // Page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChallenges();
+            
+            // Welcome message
+            setTimeout(() => {
+                const challengesBubble = document.getElementById('challengesBubble');
+                if (challengesBubble && !challengesBubbleVisible) {
+                    challengesBubble.classList.add('show');
+                    challengesBubbleVisible = true;
+                    
+                    setTimeout(() => {
+                        if (challengesBubbleVisible) {
+                            challengesBubble.classList.remove('show');
+                            challengesBubbleVisible = false;
+                        }
+                    }, 5000);
+                }
+            }, 2000);
+        });
+    </script>
+    
+    <footer th:replace="layout/base :: footer"></footer>
+</body>
+</html>

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/base :: head">
+    <title>FAQ Dragon - Brainio</title>
+</head>
+<body>
+    <nav th:replace="layout/base :: nav"></nav>
+    
+    <div class="container mt-4">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm text-center" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px; padding: 40px; position: relative; overflow: hidden;">
+                    <!-- Dragon FAQ Master -->
+                    <div class="position-absolute" style="top: 20px; right: 30px; z-index: 10;">
+                        <div class="mascot-faq-container position-relative">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" class="mascot-large" id="faqMascot" onclick="showFaqMascotMessage()" style="width: 80px; height: 80px; filter: drop-shadow(0 8px 20px rgba(155, 89, 182, 0.4)); transition: all 0.3s ease; animation: mascotBreathe 5s ease-in-out infinite; cursor: pointer;">
+                            <div class="speech-bubble faq-bubble" id="faqBubble" style="position: absolute; top: -70px; right: 0; background: white; border: 2px solid #9B59B6; border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 12px rgba(155, 89, 182, 0.2); font-size: 14px; font-weight: 600; color: #2D3748; opacity: 0; transition: all 0.3s ease; max-width: 300px; z-index: 10;">
+                                <span id="faqMessage">Dragon sẵn sàng trả lời mọi câu hỏi! 🐲💜</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center justify-content-center mb-3">
+                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 60px; height: 60px; margin-right: 20px; filter: drop-shadow(0 4px 12px rgba(155, 89, 182, 0.3));">
+                        <div>
+                            <h2 class="mb-1" style="background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"><i class="fas fa-question-circle"></i> Dragon FAQ Center</h2>
+                            <p class="text-muted mb-0">Những câu hỏi thường gặp và câu trả lời từ Dragon Team</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Search FAQ -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-right: 10px;">
+                            <h5 class="mb-0 text-primary"><i class="fas fa-search"></i> Tìm kiếm câu hỏi</h5>
+                        </div>
+                        <div class="row justify-content-center">
+                            <div class="col-md-8">
+                                <div class="input-group" style="border-radius: 20px; overflow: hidden; box-shadow: 0 4px 20px rgba(155, 89, 182, 0.2);">
+                                    <span class="input-group-text" style="background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); border: none; color: white;">
+                                        <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 5px;">
+                                        <i class="fas fa-search"></i>
+                                    </span>
+                                    <input type="text" class="form-control" id="faqSearchInput" placeholder="Tìm kiếm câu hỏi..." style="border: none; font-size: 1.1rem; padding: 15px;" onkeyup="searchFAQ()">
+                                    <button class="btn" type="button" onclick="clearSearch()" style="background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); border: none; color: white; font-weight: 600; padding: 0 20px;">
+                                        <i class="fas fa-times"></i> Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FAQ Categories -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-header" style="background: transparent; border-bottom: 1px solid rgba(0, 0, 0, 0.1);">
+                        <div class="d-flex align-items-center">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-right: 10px;">
+                            <h5 class="mb-0"><i class="fas fa-th-large"></i> Danh mục câu hỏi</h5>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3 col-sm-6">
+                                <button class="btn w-100 faq-category-btn active" onclick="filterByCategory('all')" data-category="all" style="background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); border: none; color: white; font-weight: 600; border-radius: 16px; padding: 15px; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-bottom: 8px;">
+                                    <span>Tất cả</span>
+                                </button>
+                            </div>
+                            <div class="col-md-3 col-sm-6">
+                                <button class="btn w-100 faq-category-btn" onclick="filterByCategory('getting-started')" data-category="getting-started" style="background: linear-gradient(135deg, rgba(155, 89, 182, 0.1) 0%, rgba(142, 68, 173, 0.1) 100%); border: 2px solid #9B59B6; color: #9B59B6; font-weight: 600; border-radius: 16px; padding: 15px; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-bottom: 8px; filter: grayscale(1);">
+                                    <span>Bắt đầu</span>
+                                </button>
+                            </div>
+                            <div class="col-md-3 col-sm-6">
+                                <button class="btn w-100 faq-category-btn" onclick="filterByCategory('account')" data-category="account" style="background: linear-gradient(135deg, rgba(155, 89, 182, 0.1) 0%, rgba(142, 68, 173, 0.1) 100%); border: 2px solid #9B59B6; color: #9B59B6; font-weight: 600; border-radius: 16px; padding: 15px; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-bottom: 8px; filter: grayscale(1);">
+                                    <span>Tài khoản</span>
+                                </button>
+                            </div>
+                            <div class="col-md-3 col-sm-6">
+                                <button class="btn w-100 faq-category-btn" onclick="filterByCategory('learning')" data-category="learning" style="background: linear-gradient(135deg, rgba(155, 89, 182, 0.1) 0%, rgba(142, 68, 173, 0.1) 100%); border: 2px solid #9B59B6; color: #9B59B6; font-weight: 600; border-radius: 16px; padding: 15px; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-bottom: 8px; filter: grayscale(1);">
+                                    <span>Học tập</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- FAQ Content -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-header" style="background: transparent; border-bottom: 1px solid rgba(0, 0, 0, 0.1);">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 32px; height: 32px; margin-right: 10px;">
+                                <h5 class="mb-0"><i class="fas fa-dragon"></i> Câu hỏi thường gặp</h5>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 5px;">
+                                <span class="text-muted">Hiển thị <span id="visibleCount">0</span> / <span id="totalCount">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="faqAccordion">
+                            <!-- Getting Started FAQs -->
+                            <div class="faq-item" data-category="getting-started">
+                                <div class="accordion-item border-0 mb-3" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: 1px solid rgba(155, 89, 182, 0.1);">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: none; color: #2D3748; font-weight: 600;">
+                                            <div class="d-flex align-items-center">
+                                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 10px;">
+                                                <span>Làm thế nào để bắt đầu học ngôn ngữ trên Brainio?</span>
+                                            </div>
+                                        </button>
+                                    </h2>
+                                    <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body" style="background: white; border-radius: 0 0 16px 16px;">
+                                            <p>Để bắt đầu học ngôn ngữ trên Brainio, bạn cần:</p>
+                                            <ol>
+                                                <li>Đăng ký tài khoản miễn phí</li>
+                                                <li>Chọn ngôn ngữ bạn muốn học</li>
+                                                <li>Làm bài kiểm tra trình độ</li>
+                                                <li>Bắt đầu với bài học đầu tiên</li>
+                                                <li>Duy trì streak học tập hàng ngày</li>
+                                            </ol>
+                                            <p class="mb-0"><strong>💡 Lời khuyên:</strong> Hãy học ít nhất 15 phút mỗi ngày để duy trì động lực!</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="faq-item" data-category="getting-started">
+                                <div class="accordion-item border-0 mb-3" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: 1px solid rgba(155, 89, 182, 0.1);">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: none; color: #2D3748; font-weight: 600;">
+                                            <div class="d-flex align-items-center">
+                                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 10px;">
+                                                <span>Brainio có hỗ trợ những ngôn ngữ nào?</span>
+                                            </div>
+                                        </button>
+                                    </h2>
+                                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body" style="background: white; border-radius: 0 0 16px 16px;">
+                                            <p>Brainio hiện tại hỗ trợ các ngôn ngữ phổ biến:</p>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <ul>
+                                                        <li><strong>Tiếng Anh</strong> - Ngôn ngữ quốc tế</li>
+                                                        <li><strong>Tiếng Pháp</strong> - Ngôn ngữ lãng mạn</li>
+                                                        <li><strong>Tiếng Đức</strong> - Ngôn ngữ chính xác</li>
+                                                        <li><strong>Tiếng Tây Ban Nha</strong> - Ngôn ngữ phổ biến</li>
+                                                    </ul>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <ul>
+                                                        <li><strong>Tiếng Ý</strong> - Ngôn ngữ âm nhạc</li>
+                                                        <li><strong>Tiếng Nhật</strong> - Ngôn ngữ văn hóa</li>
+                                                        <li><strong>Tiếng Hàn</strong> - Ngôn ngữ hiện đại</li>
+                                                        <li><strong>Tiếng Trung</strong> - Ngôn ngữ cổ xưa</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <p class="mb-0"><strong>🐲 Dragon Note:</strong> Chúng tôi sẽ sớm bổ sung thêm nhiều ngôn ngữ khác!</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            
+                            <!-- Account FAQs -->
+                            <div class="faq-item" data-category="account">
+                                <div class="accordion-item border-0 mb-3" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: 1px solid rgba(155, 89, 182, 0.1);">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: none; color: #2D3748; font-weight: 600;">
+                                            <div class="d-flex align-items-center">
+                                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 10px;">
+                                                <span>Làm sao để đặt lại mật khẩu nếu quên?</span>
+                                            </div>
+                                        </button>
+                                    </h2>
+                                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body" style="background: white; border-radius: 0 0 16px 16px;">
+                                            <p>Nếu bạn quên mật khẩu, hãy làm theo các bước sau:</p>
+                                            <ol>
+                                                <li>Vào trang đăng nhập</li>
+                                                <li>Click vào "Quên mật khẩu?"</li>
+                                                <li>Nhập email đăng ký</li>
+                                                <li>Kiểm tra email và click vào link đặt lại</li>
+                                                <li>Tạo mật khẩu mới</li>
+                                            </ol>
+                                            <p class="mb-0"><strong>🔒 Bảo mật:</strong> Mật khẩu mới phải có ít nhất 8 ký tự, bao gồm chữ hoa, chữ thường và số.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            
+                            <div class="faq-item" data-category="account">
+                                <div class="accordion-item border-0 mb-3" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: 1px solid rgba(155, 89, 182, 0.1);">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: none; color: #2D3748; font-weight: 600;">
+                                            <div class="d-flex align-items-center">
+                                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 10px;">
+                                                <span>Có thể sử dụng OAuth2 để đăng nhập không?</span>
+                                            </div>
+                                        </button>
+                                    </h2>
+                                    <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body" style="background: white; border-radius: 0 0 16px 16px;">
+                                            <p>Có! Brainio hỗ trợ đăng nhập bằng OAuth2 với các nhà cung cấp:</p>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <ul>
+                                                        <li><strong>Google</strong> - Đăng nhập nhanh chóng</li>
+                                                        <li><strong>Facebook</strong> - Kết nối mạng xã hội</li>
+                                                    </ul>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <ul>
+                                                        <li><strong>GitHub</strong> - Cho developer</li>
+                                                        <li><strong>Microsoft</strong> - Tích hợp Office</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <p class="mb-0"><strong>🚀 Ưu điểm:</strong> Đăng nhập nhanh, không cần nhớ mật khẩu, bảo mật cao!</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            
+                            <!-- Learning FAQs -->
+                            <div class="faq-item" data-category="learning">
+                                <div class="accordion-item border-0 mb-3" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: 1px solid rgba(155, 89, 182, 0.1);">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: none; color: #2D3748; font-weight: 600;">
+                                            <div class="d-flex align-items-center">
+                                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 10px;">
+                                                <span>Làm sao để tăng điểm Dragon và duy trì streak?</span>
+                                            </div>
+                                        </button>
+                                    </h2>
+                                    <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body" style="background: white; border-radius: 0 0 16px 16px;">
+                                            <p>Để tăng điểm Dragon và duy trì streak, hãy:</p>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <h6><i class="fas fa-star text-warning"></i> Tăng điểm Dragon:</h6>
+                                                    <ul>
+                                                        <li>Hoàn thành bài tập đúng</li>
+                                                        <li>Học đều đặn mỗi ngày</li>
+                                                        <li>Tham gia các bài kiểm tra</li>
+                                                        <li>Ôn tập thường xuyên</li>
+                                                    </ul>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <h6><i class="fas fa-fire text-danger"></i> Duy trì streak:</h6>
+                                                    <ul>
+                                                        <li>Học ít nhất 1 bài mỗi ngày</li>
+                                                        <li>Đặt lịch học cố định</li>
+                                                        <li>Không bỏ lỡ ngày nào</li>
+                                                        <li>Ôn tập khi có thời gian</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <p class="mb-0"><strong>🔥 Dragon Power:</strong> Streak càng dài, điểm bonus càng cao!</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            
+                            <div class="faq-item" data-category="learning">
+                                <div class="accordion-item border-0 mb-3" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: 1px solid rgba(155, 89, 182, 0.1);">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6" style="border-radius: 16px; background: rgba(155, 89, 182, 0.05); border: none; color: #2D3748; font-weight: 600;">
+                                            <div class="d-flex align-items-center">
+                                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 10px;">
+                                                <span>Có thể học offline không?</span>
+                                            </div>
+                                        </button>
+                                    </h2>
+                                    <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                        <div class="accordion-body" style="background: white; border-radius: 0 0 16px 16px;">
+                                            <p>Có! Brainio hỗ trợ học offline với các tính năng:</p>
+                                            <ul>
+                                                <li><strong>Download bài học</strong> - Tải về để học offline</li>
+                                                <li><strong>Offline exercises</strong> - Bài tập có thể làm offline</li>
+                                                <li><strong>Progress sync</strong> - Đồng bộ tiến độ khi online</li>
+                                                <li><strong>Offline stories</strong> - Câu chuyện có thể đọc offline</li>
+                                            </ul>
+                                            <p class="mb-0"><strong>📱 Lưu ý:</strong> Một số tính năng như AI Tutor và Social features cần kết nối internet.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                        </div>
+                        
+                        <!-- No Results Message -->
+                        <div id="noResults" class="text-center py-5" style="display: none;">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 100px; height: 100px; margin-bottom: 20px; filter: drop-shadow(0 4px 12px rgba(155, 89, 182, 0.3));">
+                            <h5 class="text-muted">Không tìm thấy câu hỏi phù hợp!</h5>
+                            <p class="text-muted">Hãy thử từ khóa khác hoặc liên hệ Dragon Team để được hỗ trợ.</p>
+                            <a href="/contact" class="btn" style="background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); border: none; color: white; font-weight: 600; border-radius: 12px; padding: 10px 20px;">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 8px;">
+                                Liên hệ Dragon Team
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Still Have Questions -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card shadow-sm text-center" style="background: linear-gradient(135deg, rgba(155, 89, 182, 0.1) 0%, rgba(142, 68, 173, 0.1) 100%); border: 2px solid rgba(155, 89, 182, 0.2); border-radius: 20px;">
+                    <div class="card-body py-5">
+                        <div class="mb-4">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 80px; height: 80px; filter: drop-shadow(0 4px 12px rgba(155, 89, 182, 0.3));">
+                        </div>
+                        <h4 class="mb-3" style="color: #9B59B6;">Vẫn còn câu hỏi?</h4>
+                        <p class="text-muted mb-4">Dragon Team luôn sẵn sàng hỗ trợ bạn 24/7!</p>
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <a href="/contact" class="btn btn-lg" style="background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); border: none; color: white; font-weight: 600; border-radius: 16px; padding: 12px 24px;">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                <i class="fas fa-envelope"></i> Gửi tin nhắn
+                            </a>
+                            <button class="btn btn-outline-primary btn-lg" onclick="startLiveChat()" style="border: 2px solid #9B59B6; color: #9B59B6; font-weight: 600; border-radius: 16px; padding: 12px 24px;">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                                <i class="fas fa-comments"></i> Chat trực tiếp
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes mascotBreathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes mascotCelebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #9B59B6;
+        }
+        
+        .speech-bubble.show {
+            opacity: 1 !important;
+        }
+        
+        .faq-category-btn.active {
+            background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%) !important;
+            border-color: #9B59B6 !important;
+            color: white !important;
+        }
+        
+        .faq-category-btn.active img {
+            filter: none !important;
+        }
+        
+        .faq-category-btn:hover {
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+        
+        .accordion-button:not(.collapsed) {
+            background: rgba(155, 89, 182, 0.1) !important;
+            color: #9B59B6 !important;
+            box-shadow: none !important;
+        }
+        
+        .accordion-button:focus {
+            box-shadow: 0 0 0 0.25rem rgba(155, 89, 182, 0.25) !important;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4ecdc4 100%);
+            background-attachment: fixed;
+            color: #2D3748;
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        .faq-item.hidden {
+            display: none;
+        }
+    </style>
+    
+    <script>
+        // FAQ Mascot Interaction System
+        let faqBubbleVisible = false;
+        
+        function showFaqMascotMessage() {
+            const faqBubble = document.getElementById('faqBubble');
+            const faqMascot = document.getElementById('faqMascot');
+            
+            if (!faqBubble) return;
+            
+            const messages = [
+                'Dragon sẵn sàng trả lời mọi câu hỏi! 🐲💜',
+                'Không có câu hỏi nào là ngớ ngẩn! 🤔',
+                'Hãy hỏi để Dragon có thể giúp bạn! 💪',
+                'Mỗi câu hỏi đều giúp bạn tiến bộ! 📚',
+                'Dragon Team luôn sẵn sàng hỗ trợ! 🎯',
+                'Kiến thức là sức mạnh của Dragon! ⚡',
+                'Học hỏi không bao giờ là đủ! 🌟',
+                'Hãy để Dragon dẫn đường cho bạn! 🗺️'
+            ];
+            
+            if (faqBubbleVisible) {
+                faqBubble.classList.remove('show');
+                faqBubbleVisible = false;
+            } else {
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                document.getElementById('faqMessage').textContent = randomMessage;
+                
+                faqBubble.classList.add('show');
+                faqBubbleVisible = true;
+                
+                // Add celebration animation
+                faqMascot.style.animation = 'mascotCelebrate 1s ease-in-out';
+                setTimeout(() => {
+                    faqMascot.style.animation = 'mascotBreathe 5s ease-in-out infinite';
+                }, 1000);
+                
+                // Auto hide after 5 seconds
+                setTimeout(() => {
+                    if (faqBubbleVisible) {
+                        faqBubble.classList.remove('show');
+                        faqBubbleVisible = false;
+                    }
+                }, 5000);
+            }
+        }
+        
+        // FAQ Search Function
+        function searchFAQ() {
+            const searchTerm = document.getElementById('faqSearchInput').value.toLowerCase();
+            const faqItems = document.querySelectorAll('.faq-item');
+            let visibleCount = 0;
+            
+            faqItems.forEach(item => {
+                const question = item.querySelector('.accordion-button span').textContent.toLowerCase();
+                const answer = item.querySelector('.accordion-body').textContent.toLowerCase();
+                
+                if (question.includes(searchTerm) || answer.includes(searchTerm)) {
+                    item.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+            
+            updateCounts(visibleCount, faqItems.length);
+            
+            // Show/hide no results message
+            const noResults = document.getElementById('noResults');
+            if (visibleCount === 0 && searchTerm !== '') {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+            }
+        }
+        
+        // Clear Search Function
+        function clearSearch() {
+            document.getElementById('faqSearchInput').value = '';
+            searchFAQ();
+        }
+        
+        // Filter by Category Function
+        function filterByCategory(category) {
+            // Update active button
+            document.querySelectorAll('.faq-category-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.style.background = 'linear-gradient(135deg, rgba(155, 89, 182, 0.1) 0%, rgba(142, 68, 173, 0.1) 100%)';
+                btn.style.borderColor = '#9B59B6';
+                btn.style.color = '#9B59B6';
+                btn.querySelector('img').style.filter = 'grayscale(1)';
+            });
+            
+            event.target.classList.add('active');
+            event.target.style.background = 'linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%)';
+            event.target.style.borderColor = '#9B59B6';
+            event.target.style.color = 'white';
+            event.target.querySelector('img').style.filter = 'none';
+            
+            // Filter FAQ items
+            const faqItems = document.querySelectorAll('.faq-item');
+            let visibleCount = 0;
+            
+            faqItems.forEach(item => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+            
+            updateCounts(visibleCount, faqItems.length);
+            
+            // Clear search input
+            document.getElementById('faqSearchInput').value = '';
+        }
+        
+        // Update Counts Function
+        function updateCounts(visible, total) {
+            document.getElementById('visibleCount').textContent = visible;
+            document.getElementById('totalCount').textContent = total;
+        }
+        
+        // Live Chat Function
+        function startLiveChat() {
+            alert('Tính năng chat trực tiếp sẽ sớm được ra mắt! Dragon Team đang chuẩn bị... 🐲💬');
+        }
+        
+        // Page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize counts
+            const totalItems = document.querySelectorAll('.faq-item').length;
+            updateCounts(totalItems, totalItems);
+            
+            // Welcome message on page load
+            setTimeout(() => {
+                const faqBubble = document.getElementById('faqBubble');
+                if (faqBubble && !faqBubbleVisible) {
+                    faqBubble.classList.add('show');
+                    faqBubbleVisible = true;
+                    
+                    setTimeout(() => {
+                        if (faqBubbleVisible) {
+                            faqBubble.classList.remove('show');
+                            faqBubbleVisible = false;
+                        }
+                    }, 5000);
+                }
+            }, 2000);
+        });
+    </script>
+    
+    <footer th:replace="layout/base :: footer"></footer>
+</body>
+</html>

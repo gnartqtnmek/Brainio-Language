@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="layout/base :: head">
+    <title>Hồ sơ cá nhân - Brainio</title>
+</head>
+<body>
+    <nav th:replace="layout/base :: nav"></nav>
+    
+    <div class="container mt-4">
+        <div class="row">
+            <!-- Thông tin cá nhân -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-body text-center position-relative">
+                        <!-- Mascot Profile Guide -->
+                        <div class="position-absolute" style="top: 10px; right: 15px; z-index: 10;">
+                            <div class="mascot-profile-container position-relative">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" class="mascot-small" id="profileMascot" onclick="showProfileMascotMessage()" style="width: 50px; height: 50px; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2)); transition: all 0.3s ease; animation: mascotBreathe 5s ease-in-out infinite; cursor: pointer;">
+                                <div class="speech-bubble profile-bubble" id="profileBubble" style="position: absolute; top: -60px; right: 0; background: white; border: 2px solid #00D9FF; border-radius: 16px; padding: 12px 16px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); font-size: 14px; font-weight: 600; color: #2D3748; opacity: 0; transition: all 0.3s ease; max-width: 200px; z-index: 10; white-space: nowrap;">
+                                    <span id="profileMessage" th:text="${user.role.toString() == 'SYSTEM_ADMIN' ? 'Chào mừng Quản lý hệ thống! 🐲⚡' : 'Wow! Hồ sơ tuyệt vời! 🐲⭐'}">Chào mừng!</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3 position-relative">
+                            <img th:src="${user.avatar != null ? user.avatar : '/image/mascot.png'}" 
+                                 class="rounded-circle" width="120" height="120" 
+                                 alt="Avatar" style="object-fit: cover; border: 4px solid #00D9FF;">
+                            <!-- Mascot badge on avatar -->
+                            <div class="position-absolute" style="bottom: 0; right: 20px;">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 40px; height: 40px; border: 2px solid white; border-radius: 50%; background: white;">
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-center mb-2">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 24px; height: 24px; margin-right: 8px;">
+                            <h4 th:text="${user.firstName + ' ' + user.lastName}">Tên người dùng</h4>
+                        </div>
+                        <p class="text-muted" th:text="${user.email}">email@example.com</p>
+                        <p class="badge bg-danger" th:text="${user.role.toString()}">SYSTEM_ADMIN</p>
+                        
+                        <div class="mt-3">
+                            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                                <i class="fas fa-edit"></i> Chỉnh sửa hồ sơ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Thống kê hệ thống cho ADMIN -->
+                <div class="card shadow-sm mt-3 system-stats-card">
+                    <div class="card-header">
+                        <div class="d-flex align-items-center">
+                            <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 28px; height: 28px; margin-right: 8px;">
+                            <h6 class="mb-0"><i class="fas fa-server"></i> Thống kê hệ thống</h6>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <div class="d-flex align-items-center justify-content-center mb-2">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 4px;">
+                                    <h4 class="mb-0" th:text="${systemStats != null ? systemStats.totalUsers : 0}">0</h4>
+                                </div>
+                                <small>Người dùng</small>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center justify-content-center mb-2">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 4px;">
+                                    <h4 class="mb-0" th:text="${systemStats != null ? systemStats.totalCourses : 0}">0</h4>
+                                </div>
+                                <small>Khóa học</small>
+                            </div>
+                        </div>
+                        <div class="row text-center mt-3">
+                            <div class="col-6">
+                                <div class="d-flex align-items-center justify-content-center mb-2">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 4px;">
+                                    <h4 class="mb-0" th:text="${systemStats != null ? systemStats.totalLessons : 0}">0</h4>
+                                </div>
+                                <small>Bài học</small>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center justify-content-center mb-2">
+                                    <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 20px; height: 20px; margin-right: 4px;">
+                                    <h4 class="mb-0" th:text="${systemStats != null ? systemStats.activeUsers : 0}">0</h4>
+                                </div>
+                                <small>Đang hoạt động</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Nội dung chính - Thay đổi theo vai trò -->
+            <div class="col-lg-8">
+                <!-- Nội dung cho SYSTEM_ADMIN -->
+                <div th:if="${user.role.toString() == 'SYSTEM_ADMIN'}" class="space-y-3">
+                    <!-- Quản lý hệ thống -->
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fas fa-cogs"></i> Quản lý hệ thống</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-primary admin-card">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                                            <h6>Quản lý người dùng</h6>
+                                            <a href="/admin/manage-accounts" class="btn btn-primary btn-sm">Truy cập</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-success admin-card">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-book fa-2x text-success mb-2"></i>
+                                            <h6>Quản lý khóa học</h6>
+                                            <a href="/admin/manage-courses" class="btn btn-success btn-sm">Truy cập</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-warning admin-card">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-chart-bar fa-2x text-warning mb-2"></i>
+                                            <h6>Thống kê hệ thống</h6>
+                                            <a href="/admin/statistics" class="btn btn-warning btn-sm">Truy cập</a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-info admin-card">
+                                        <div class="card-body text-center">
+                                            <i class="fas fa-shield-alt fa-2x text-info mb-2"></i>
+                                            <h6>Bảo mật & Log</h6>
+                                            <a href="/admin/security" class="btn btn-info btn-sm">Truy cập</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+                                   <!-- Hoạt động gần đây -->
+               <div class="card shadow-sm">
+                   <div class="card-header">
+                       <h5 class="mb-0"><i class="fas fa-history"></i> Hoạt động gần đây</h5>
+                   </div>
+                   <div class="card-body">
+                       <div th:if="${recentSystemLogs != null and !recentSystemLogs.isEmpty()}">
+                           <div class="table-responsive">
+                               <table class="table table-hover">
+                                   <thead>
+                                       <tr>
+                                           <th>Thời gian</th>
+                                           <th>Người dùng</th>
+                                           <th>Hành động</th>
+                                           <th>Chi tiết</th>
+                                           <th>Mức độ</th>
+                                       </tr>
+                                   </thead>
+                                   <tbody>
+                                       <tr th:each="log : ${recentSystemLogs}">
+                                           <td>
+                                               <small th:text="${log.timestamp != null ? #temporals.format(log.timestamp, 'dd/MM/yyyy HH:mm') : '-'}">-</small>
+                                           </td>
+                                           <td>
+                                               <span class="badge bg-info" th:text="${log.userUsername != null ? log.userUsername : 'Hệ thống'}">-</span>
+                                           </td>
+                                           <td th:text="${log.action}">-</td>
+                                           <td>
+                                               <small class="text-muted" th:text="${log.details}">-</small>
+                                           </td>
+                                           <td>
+                                               <span th:if="${log.level.toString() == 'INFO'}" class="badge bg-success">Thông tin</span>
+                                               <span th:if="${log.level.toString() == 'WARN'}" class="badge bg-warning">Cảnh báo</span>
+                                               <span th:if="${log.level.toString() == 'ERROR'}" class="badge bg-danger">Lỗi</span>
+                                               <span th:if="${log.level.toString() == 'DEBUG'}" class="badge bg-secondary">Debug</span>
+                                           </td>
+                                       </tr>
+                                   </tbody>
+                               </table>
+                           </div>
+                       </div>
+                       <div th:unless="${recentSystemLogs != null and !recentSystemLogs.isEmpty()}" class="text-center py-4">
+                           <i class="fas fa-clock fa-3x text-muted mb-3"></i>
+                           <h5 class="text-muted">Chưa có hoạt động</h5>
+                           <p class="text-muted">Hệ thống đang hoạt động bình thường</p>
+                       </div>
+                   </div>
+               </div>
+                </div>
+                
+                <!-- Nội dung cho người dùng thường -->
+                <div th:unless="${user.role.toString() == 'SYSTEM_ADMIN'}" class="space-y-3">
+            <!-- Tiến độ học tập -->
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-graduation-cap"></i> Tiến độ học tập</h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${progress.isEmpty()}" class="text-center py-4">
+                            <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Chưa có tiến độ học tập</h5>
+                            <p class="text-muted">Bắt đầu học ngay để xem tiến độ của bạn!</p>
+                            <a href="/courses" class="btn btn-primary">Khám phá khóa học</a>
+                        </div>
+                        
+                        <div th:if="${!progress.isEmpty()}">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Khóa học</th>
+                                            <th>Bài học</th>
+                                            <th>Trạng thái</th>
+                                            <th>Điểm</th>
+                                            <th>Ngày hoàn thành</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="prog : ${progress}">
+                                            <td>
+                                                    <strong th:text="${prog.lesson?.course?.name ?: 'N/A'}">Tên khóa học</strong>
+                                            </td>
+                                                <td th:text="${prog.lesson?.title ?: 'N/A'}">Tên bài học</td>
+                                            <td>
+                                                    <span th:if="${prog.status == 'COMPLETED'}" class="badge bg-success">Hoàn thành</span>
+                                                    <span th:if="${prog.status == 'MASTERED'}" class="badge bg-primary">Thành thạo</span>
+                                                    <span th:unless="${prog.status == 'COMPLETED' || prog.status == 'MASTERED'}" class="badge bg-warning">Đang học</span>
+                                            </td>
+                                            <td th:text="${prog.score}">0</td>
+                                                <td th:text="${prog.completedAt != null ? #temporals.format(prog.completedAt, 'dd/MM/yyyy') : '-'}">-</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Biểu đồ tiến độ -->
+                <div class="card shadow-sm mt-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="fas fa-chart-line"></i> Biểu đồ tiến độ</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="progressChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal chỉnh sửa hồ sơ -->
+    <div class="modal fade" id="editProfileModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Chỉnh sửa hồ sơ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="/profile/update" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Họ</label>
+                            <input type="text" class="form-control" name="firstName" th:value="${user.firstName}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tên</label>
+                            <input type="text" class="form-control" name="lastName" th:value="${user.lastName}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" th:value="${user.email}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ảnh đại diện</label>
+                            <input type="file" class="form-control" name="avatar" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        @keyframes mascotBreathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes mascotCelebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(5deg); }
+            75% { transform:scale(1.1) rotate(-5deg); }
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 20px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #00D9FF;
+        }
+        
+        .speech-bubble.show {
+            opacity: 1 !important;
+        }
+        
+        /* CSS cho admin management cards */
+        .admin-card {
+            transition: all 0.3s ease;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .admin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .admin-card .card-body {
+            padding: 1.5rem;
+        }
+        
+        .admin-card i {
+            transition: all 0.3s ease;
+        }
+        
+        .admin-card:hover i {
+            transform: scale(1.1);
+        }
+        
+        .admin-card .btn {
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .admin-card .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* CSS cho thống kê hệ thống */
+        .system-stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+        
+        .system-stats-card .card-header {
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        .system-stats-card .card-body {
+            color: white;
+        }
+        
+        .system-stats-card h4 {
+            color: white !important;
+            font-weight: bold;
+        }
+        
+        .system-stats-card small {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .admin-card .card-body {
+                padding: 1rem;
+            }
+            
+            .admin-card i {
+                font-size: 1.5rem !important;
+            }
+        }
+        
+        /* Spacing utilities */
+        .space-y-3 > * + * {
+            margin-top: 1rem;
+        }
+        
+        .space-y-3 > * + *:last-child {
+            margin-bottom: 0;
+        }
+    </style>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        // Profile Mascot Interaction System
+        let profileBubbleVisible = false;
+        
+        function showProfileMascotMessage() {
+            const profileBubble = document.getElementById('profileBubble');
+            const profileMascot = document.getElementById('profileMascot');
+            
+            if (!profileBubble) return;
+            
+            const userRole = /*[[${user.role.toString()}]]*/ 'STUDENT';
+            const completedLessons = /*[[${completedLessons}]]*/ 0;
+            const userPoints = /*[[${user.totalPoints}]]*/ 0;
+            const userStreak = /*[[${user.currentStreak}]]*/ 0;
+            
+            let messages = [];
+            
+            if (userRole === 'SYSTEM_ADMIN') {
+                messages = [
+                    'Chào mừng Quản lý hệ thống! 🐲⚡',
+                    'Hệ thống đang hoạt động ổn định! 🛡️',
+                    'Bạn có quyền quản trị cao nhất! 👑',
+                    'Hãy giám sát hệ thống thật tốt nhé! 🔍',
+                    'Quản lý hệ thống xuất sắc! 🎯',
+                    'Tôi tin tưởng vào khả năng của bạn! 💪',
+                    'Hệ thống Brainio cần bạn! 🚀'
+                ];
+            } else {
+                messages = [
+                'Wow! Hồ sơ tuyệt vời! 🐲⭐',
+                `Bạn đã hoàn thành ${completedLessons} bài học! Xuất sắc! 🎯`,
+                `${userPoints} điểm rồi! Bạn thật giỏi! 💎`,
+                `${userStreak} ngày liên tiếp! Tôi tự hào về bạn! 🔥`,
+                'Tiến độ học tập của bạn rất ấn tượng! 📈',
+                'Hãy tiếp tục phát huy nhé! Tôi luôn ủng hộ bạn! 💪',
+                'Bạn là học viên xuất sắc của Brainio! 🏆'
+            ];
+            }
+            
+            if (profileBubbleVisible) {
+                profileBubble.classList.remove('show');
+                profileBubbleVisible = false;
+            } else {
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                document.getElementById('profileMessage').textContent = randomMessage;
+                
+                profileBubble.classList.add('show');
+                profileBubbleVisible = true;
+                
+                // Add celebration animation
+                profileMascot.style.animation = 'mascotCelebrate 1s ease-in-out';
+                setTimeout(() => {
+                    profileMascot.style.animation = 'mascotBreathe 5s ease-in-out infinite';
+                }, 1000);
+                
+                // Auto hide after 4 seconds
+                setTimeout(() => {
+                    if (profileBubbleVisible) {
+                        profileBubble.classList.remove('show');
+                        profileBubbleVisible = false;
+                    }
+                }, 4000);
+            }
+        }
+        
+        // Welcome message on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const profileBubble = document.getElementById('profileBubble');
+                if (profileBubble && !profileBubbleVisible) {
+                    profileBubble.classList.add('show');
+                    profileBubbleVisible = true;
+                    
+                    // Cập nhật thông báo mặc định theo vai trò
+                    const userRole = /*[[${user.role.toString()}]]*/ 'STUDENT';
+                    const defaultMessage = userRole === 'SYSTEM_ADMIN' ? 
+                        'Chào mừng Quản lý hệ thống! 🐲⚡' : 
+                        'Wow! Hồ sơ tuyệt vời! 🐲⭐';
+                    document.getElementById('profileMessage').textContent = defaultMessage;
+                    
+                    setTimeout(() => {
+                        if (profileBubbleVisible) {
+                            profileBubble.classList.remove('show');
+                            profileBubbleVisible = false;
+                        }
+                    }, 4000);
+                }
+            }, 2000);
+            
+            // Chỉ hiển thị biểu đồ tiến độ cho người dùng thường
+            const userRole = /*[[${user.role.toString()}]]*/ 'STUDENT';
+            if (userRole !== 'SYSTEM_ADMIN') {
+                initializeProgressChart();
+            }
+        });
+        
+        // Biểu đồ tiến độ với Dragon theme (chỉ cho người dùng thường)
+        function initializeProgressChart() {
+            const ctx = document.getElementById('progressChart');
+            if (!ctx) return;
+            
+        const progressData = /*[[${progress}]]*/ [];
+        
+            const labels = progressData.map(p => p.lesson?.title || 'N/A');
+            const scores = progressData.map(p => p.score || 0);
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Điểm Dragon 🐲',
+                    data: scores,
+                    borderColor: '#00D9FF',
+                    backgroundColor: 'rgba(0, 217, 255, 0.2)',
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#667EEA',
+                    pointBorderColor: '#00D9FF',
+                    pointBorderWidth: 3,
+                    pointRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            usePointStyle: true,
+                            font: {
+                                family: 'Nunito',
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: {
+                            color: 'rgba(0, 217, 255, 0.1)'
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Nunito'
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(0, 217, 255, 0.1)'
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Nunito'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        }
+    </script>
+    
+    <footer th:replace="layout/base :: footer"></footer>
+</body>
+</html>

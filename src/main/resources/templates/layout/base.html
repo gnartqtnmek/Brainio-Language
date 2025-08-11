@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} ? ${title} + ' - Brainio' : 'Brainio - Learn Languages'">Brainio</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #00D9FF;
+            --secondary-color: #667EEA;
+            --accent-color: #FF6B6B;
+            --danger-color: #FF4B4B;
+            --success-color: #4ECDC4;
+            --warning-color: #F093FB;
+            --info-color: #667EEA;
+            --dark-color: #2D3748;
+            --light-color: #F7FAFC;
+            --gray-color: #A0AEC0;
+            --modern-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4ecdc4 100%);
+            --hero-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            --card-gradient: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+        }
+        
+        * {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--modern-gradient);
+            background-attachment: fixed;
+            color: var(--dark-color);
+            min-height: 100vh;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color) !important;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: 12px;
+        }
+        
+        .btn-primary:hover {
+            background-color: #4CAF50;
+            border-color: #4CAF50;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+            font-weight: 600;
+            padding: 12px 24px;
+            border-radius: 12px;
+        }
+        
+        .card {
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+        }
+        
+        .progress-bar {
+            background-color: var(--primary-color);
+        }
+        
+        .streak-badge {
+            background: linear-gradient(135deg, var(--accent-color), #FF9500);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .points-badge {
+            background: linear-gradient(135deg, var(--primary-color), #4CAF50);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .language-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .lesson-card {
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s ease;
+        }
+        
+        .lesson-card:hover {
+            border-left-color: var(--accent-color);
+            background-color: #f8f9fa;
+        }
+        
+        .lesson-completed {
+            border-left-color: var(--success-color);
+            background-color: #d4edda;
+        }
+        
+        .lesson-in-progress {
+            border-left-color: var(--warning-color);
+            background-color: #fff3cd;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 80px 0;
+        }
+        
+        .feature-card {
+            text-align: center;
+            padding: 30px 20px;
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 40px 0;
+            margin-top: 60px;
+        }
+        
+        /* Mascot System Styles */
+        .mascot-navbar {
+            width: 40px !important;
+            height: 40px !important;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.15));
+            border-radius: 8px;
+        }
+        
+        .mascot-navbar:hover {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+        }
+        
+        .mascot-helper {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            z-index: 1000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2));
+            animation: mascotFloat 4s ease-in-out infinite;
+        }
+        
+        .mascot-helper:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.3));
+        }
+        
+        .mascot-small {
+            width: 60px;
+            height: 60px;
+            filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.15));
+            transition: all 0.2s ease;
+            border-radius: 8px;
+        }
+        
+        .mascot-small:hover {
+            transform: scale(1.05) rotate(3deg);
+        }
+        
+        .mascot-large {
+            width: 120px;
+            height: 120px;
+            filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.2));
+            transition: all 0.3s ease;
+            animation: mascotBreathe 5s ease-in-out infinite;
+        }
+        
+        .mascot-large:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.3));
+        }
+        
+        .speech-bubble {
+            position: absolute;
+            background: white;
+            border: 2px solid var(--primary-color);
+            border-radius: 16px;
+            padding: 12px 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-width: 200px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--dark-color);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            z-index: 1001;
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid var(--primary-color);
+        }
+        
+        .speech-bubble.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        @keyframes mascotFloat {
+            0%, 100% { 
+                transform: translateY(0px);
+            }
+            25% { 
+                transform: translateY(-8px);
+            }
+            75% { 
+                transform: translateY(-4px);
+            }
+        }
+        
+        @keyframes mascotBreathe {
+            0%, 100% { 
+                transform: scale(1);
+            }
+            50% { 
+                transform: scale(1.02);
+            }
+        }
+        
+        .mascot-success {
+            animation: mascotCelebrate 1s ease-in-out;
+        }
+        
+        @keyframes mascotCelebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="/image/mascot.png" alt="Brainio Dragon" class="mascot-navbar me-2" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                <i class="fas fa-brain me-2" style="display: none;"></i>
+                Brainio
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">Dashboard</a>
+                    </li>
+                    <!-- Menu cho người học -->
+                    <li class="nav-item" th:if="${#authentication != null and #authentication.principal != null and #authentication.principal.role == 'STUDENT'}">
+                        <a class="nav-link" href="/courses">Khóa học</a>
+                    </li>
+                    <li class="nav-item" th:if="${#authentication != null and #authentication.principal != null and #authentication.principal.role == 'STUDENT'}">
+                        <a class="nav-link" href="/languages">Ngôn ngữ</a>
+                    </li>
+                    <li class="nav-item" th:if="${#authentication != null and #authentication.principal != null and #authentication.principal.role == 'STUDENT'}">
+                        <a class="nav-link" href="/leaderboard">Bảng xếp hạng</a>
+                    </li>
+                    <li class="nav-item" th:if="${#authentication != null and #authentication.principal != null and #authentication.principal.role == 'STUDENT'}">
+                        <a class="nav-link" href="/search"><i class="fas fa-search"></i> Tìm kiếm</a>
+                    </li>
+                    <li class="nav-item dropdown" th:if="${#authentication != null and #authentication.principal != null and #authentication.principal.role == 'STUDENT'}">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-star"></i> Hoạt động Dragon
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="/achievements"><i class="fas fa-medal"></i> Thành tích Dragon</a></li>
+                            <li><a class="dropdown-item" href="/daily-challenges"><i class="fas fa-fire"></i> Thử thách hằng ngày</a></li>
+                            <li><a class="dropdown-item" href="/stories"><i class="fas fa-book-open"></i> Câu chuyện Dragon</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/advanced-features"><i class="fas fa-magic"></i> Dragon Tech Lab</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item" th:if="${#authentication != null and #authentication.principal != null and #authentication.principal.role == 'STUDENT'}">
+                        <a class="nav-link" href="/user-profile">Hồ sơ</a>
+                    </li>
+                    
+                    <!-- Menu cho quản lý -->
+                    <li class="nav-item" th:if="${#authentication != null and #authentication.principal != null and (#authentication.principal.role == 'SYSTEM_ADMIN' or #authentication.principal.role == 'STUDENT_MANAGER')}">
+                        <a class="nav-link" href="/admin/students">Quản lý người học</a>
+                    </li>
+                    <li class="nav-item" th:if="${#authentication != null and #authentication.principal != null and (#authentication.principal.role == 'SYSTEM_ADMIN' or #authentication.principal.role == 'LESSON_MANAGER')}">
+                        <a class="nav-link" href="/admin/manage-courses">Quản lý khóa học</a>
+                    </li>
+                    <li class="nav-item" th:if="${#authentication != null and #authentication.principal != null and #authentication.principal.role == 'SYSTEM_ADMIN'}">
+                        <a class="nav-link" href="/admin/lessons">Quản lý bài học</a>
+                    </li>
+                    <li class="nav-item" th:if="${#authentication != null and #authentication.principal != null and #authentication.principal.role == 'SYSTEM_ADMIN'}">
+                        <a class="nav-link" href="/admin/managers">Quản lý tài khoản</a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown" th:if="${#authentication != null and #authentication.principal != null}">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-circle me-1"></i>
+                            <span th:text="${#authentication.principal.username}">User</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="/profile"><i class="fas fa-user me-2"></i>Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item" th:unless="${#authentication != null and #authentication.principal != null}">
+                        <a class="nav-link" href="/login">Login</a>
+                    </li>
+                    <li class="nav-item" th:unless="${#authentication != null and #authentication.principal != null}">
+                        <a class="nav-link" href="/register">Register</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <div th:replace="${content}">
+            <!-- Content will be inserted here -->
+        </div>
+    </main>
+    
+    <!-- Mascot Helper -->
+    <div class="mascot-helper-container" th:if="${#authentication != null and #authentication.principal != null}">
+        <img src="/image/mascot.png" alt="Brainio Helper" class="mascot-helper" id="mascotHelper" onclick="showMascotMessage()">
+        <div class="speech-bubble" id="speechBubble">
+            <span id="mascotMessage">Chào bạn! Tôi có thể giúp gì cho bạn không? 🐲</span>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="/image/mascot.png" alt="Brainio Dragon" class="mascot-small me-2" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                        <i class="fas fa-brain me-2" style="display: none; font-size: 24px;"></i>
+                        <h5 class="mb-0">Brainio</h5>
+                    </div>
+                    <p>Học ngoại ngữ cùng bạn rồng thông minh của chúng tôi!</p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-light"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <h5>Liên kết nhanh</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/courses" class="text-light">Khóa học</a></li>
+                        <li><a href="/languages" class="text-light">Ngôn ngữ</a></li>
+                        <li><a href="/leaderboard" class="text-light">Bảng xếp hạng</a></li>
+                        <li><a href="/about" class="text-light">Về chúng tôi</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Hỗ trợ</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/contact" class="text-light">Liên hệ</a></li>
+                        <li><a href="/help" class="text-light">Trợ giúp</a></li>
+                        <li><a href="/faq" class="text-light">Câu hỏi thường gặp</a></li>
+                        <li><a href="/privacy" class="text-light">Chính sách bảo mật</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Liên hệ</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-envelope me-2"></i>contact@brainio.com</li>
+                        <li><i class="fas fa-phone me-2"></i>+84 123 456 789</li>
+                        <li><i class="fas fa-map-marker-alt me-2"></i>TP.HCM, Việt Nam</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p>&copy; 2024 Brainio. Tất cả quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Mascot System JS -->
+    <script>
+        // Mascot Helper System
+        let mascotMessages = [
+            "Chào bạn! Tôi có thể giúp gì cho bạn không? 🐲",
+            "Hôm nay bạn đã học bài chưa? Hãy tiếp tục nào! 📚",
+            "Tuyệt vời! Bạn đang tiến bộ rất tốt! ⭐",
+            "Đừng quên ôn tập những gì đã học nhé! 🧠",
+            "Bạn có câu hỏi gì về bài học không? 🤔",
+            "Tiếp tục phát huy! Tôi luôn ở đây hỗ trợ bạn! 💚"
+        ];
+        
+        let currentMessageIndex = 0;
+        let isSpeechVisible = false;
+        
+        function showMascotMessage() {
+            const speechBubble = document.getElementById('speechBubble');
+            const mascotMessage = document.getElementById('mascotMessage');
+            const mascot = document.getElementById('mascotHelper');
+            
+            if (!speechBubble || !mascotMessage) return;
+            
+            if (isSpeechVisible) {
+                speechBubble.classList.remove('show');
+                isSpeechVisible = false;
+            } else {
+                mascotMessage.textContent = mascotMessages[currentMessageIndex];
+                speechBubble.classList.add('show');
+                isSpeechVisible = true;
+                
+                // Add celebration animation
+                mascot.classList.add('mascot-success');
+                setTimeout(() => {
+                    mascot.classList.remove('mascot-success');
+                }, 1000);
+                
+                currentMessageIndex = (currentMessageIndex + 1) % mascotMessages.length;
+                
+                // Auto hide after 4 seconds
+                setTimeout(() => {
+                    if (isSpeechVisible) {
+                        speechBubble.classList.remove('show');
+                        isSpeechVisible = false;
+                    }
+                }, 4000);
+            }
+        }
+        
+        // Random mascot messages for engagement
+        function showRandomMascotMessage() {
+            if (Math.random() < 0.3 && !isSpeechVisible) { // 30% chance
+                showMascotMessage();
+            }
+        }
+        
+        // Context-aware mascot messages
+        function showContextualMessage(context) {
+            const speechBubble = document.getElementById('speechBubble');
+            const mascotMessage = document.getElementById('mascotMessage');
+            const mascot = document.getElementById('mascotHelper');
+            
+            if (!speechBubble || !mascotMessage) return;
+            
+            let message = '';
+            switch(context) {
+                case 'lesson_complete':
+                    message = 'Tuyệt vời! Bạn đã hoàn thành bài học! 🎉';
+                    break;
+                case 'new_lesson':
+                    message = 'Sẵn sàng cho bài học mới chưa? Cùng bắt đầu nào! 🚀';
+                    break;
+                case 'streak':
+                    message = 'Wow! Bạn đang duy trì chuỗi học tập tuyệt vời! 🔥';
+                    break;
+                case 'achievement':
+                    message = 'Chúc mừng! Bạn đã đạt được thành tích mới! 🏆';
+                    break;
+                default:
+                    message = mascotMessages[Math.floor(Math.random() * mascotMessages.length)];
+            }
+            
+            mascotMessage.textContent = message;
+            speechBubble.classList.add('show');
+            isSpeechVisible = true;
+            
+            // Add celebration animation
+            mascot.classList.add('mascot-success');
+            setTimeout(() => {
+                mascot.classList.remove('mascot-success');
+            }, 1000);
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                if (isSpeechVisible) {
+                    speechBubble.classList.remove('show');
+                    isSpeechVisible = false;
+                }
+            }, 5000);
+        }
+        
+        // Page load welcome message
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                if (document.getElementById('mascotHelper')) {
+                    showRandomMascotMessage();
+                }
+            }, 2000);
+        });
+        
+        // Hide speech bubble when clicking outside
+        document.addEventListener('click', function(event) {
+            const speechBubble = document.getElementById('speechBubble');
+            const mascot = document.getElementById('mascotHelper');
+            
+            if (speechBubble && mascot && !mascot.contains(event.target) && !speechBubble.contains(event.target)) {
+                speechBubble.classList.remove('show');
+                isSpeechVisible = false;
+            }
+        });
+    </script>
+    
+    <!-- Custom JS -->
+    <script th:src="@{/js/app.js}"></script>
+    
+    <!-- Scripts Fragment -->
+    <div th:fragment="scripts">
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <!-- jQuery (if needed) -->
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <!-- Custom JS -->
+        <script th:src="@{/js/app.js}"></script>
+    </div>
+</body>
+</html> 

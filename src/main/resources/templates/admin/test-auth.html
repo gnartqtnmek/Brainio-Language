@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head}">
+    <title>Test Authentication - Brainio</title>
+</head>
+<body>
+    <nav th:replace="~{layout/base :: nav}"></nav>
+    
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 20px;">
+                    <div class="card-header position-relative" style="background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%); color: white; border-radius: 20px 20px 0 0; padding: 30px;">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 50px; height: 50px; margin-right: 20px; filter: drop-shadow(0 4px 12px rgba(255, 255, 255, 0.2));">
+                                <div>
+                                    <h3><i class="fas fa-shield-alt"></i> Test Authentication</h3>
+                                    <p class="mb-0 opacity-75">Kiểm tra trạng thái xác thực và thông tin người dùng</p>
+                                </div>
+                            </div>
+                            <a href="/admin/dashboard" class="btn btn-light">
+                                <i class="fas fa-arrow-left"></i> Quay lại
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Authentication Status -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-info-circle text-primary"></i> Trạng thái Xác thực
+                                </h5>
+                                <div class="alert" th:class="${auth != null ? 'alert-success' : 'alert-warning'}" role="alert">
+                                    <i class="fas" th:class="${auth != null ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i>
+                                    <span th:text="${auth != null ? 'Đã xác thực thành công' : 'Chưa xác thực'}">Authentication status</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- User Information -->
+                        <div class="row mb-4" th:if="${currentUser != null}">
+                            <div class="col-12">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-user text-success"></i> Thông tin Người dùng
+                                </h5>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <p><strong>ID:</strong> <span th:text="${currentUser.id}">User ID</span></p>
+                                                <p><strong>Username:</strong> <span th:text="${currentUser.username}">Username</span></p>
+                                                <p><strong>Email:</strong> <span th:text="${currentUser.email}">Email</span></p>
+                                                <p><strong>Họ và tên:</strong> <span th:text="${currentUser.firstName + ' ' + currentUser.lastName}">Full Name</span></p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p><strong>Vai trò:</strong> 
+                                                    <span class="badge" th:class="${currentUser.role == 'SYSTEM_ADMIN' ? 'bg-danger' : currentUser.role == 'STUDENT_MANAGER' ? 'bg-success' : currentUser.role == 'LESSON_MANAGER' ? 'bg-info' : 'bg-primary'}" 
+                                                          th:text="${currentUser.role}">Role</span>
+                                                </p>
+                                                <p><strong>Trạng thái:</strong> 
+                                                    <span class="badge" th:class="${currentUser.isActive ? 'bg-success' : 'bg-secondary'}" 
+                                                          th:text="${currentUser.isActive ? 'Hoạt động' : 'Không hoạt động'}">Status</span>
+                                                </p>
+                                                <p><strong>Email đã xác nhận:</strong> 
+                                                    <span class="badge" th:class="${currentUser.emailVerified ? 'bg-success' : 'bg-warning'}" 
+                                                          th:text="${currentUser.emailVerified ? 'Đã xác nhận' : 'Chưa xác nhận'}">Email Status</span>
+                                                </p>
+                                                <p><strong>Ngày tạo:</strong> <span th:text="${#temporals.format(currentUser.createdAt, 'dd/MM/yyyy HH:mm')}">Created Date</span></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Authentication Details -->
+                        <div class="row mb-4" th:if="${auth != null}">
+                            <div class="col-12">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-key text-warning"></i> Chi tiết Xác thực
+                                </h5>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <p><strong>Loại xác thực:</strong> <span th:text="${auth.getClass().getSimpleName()}">Authentication Type</span></p>
+                                                <p><strong>Đã xác thực:</strong> 
+                                                    <span class="badge" th:class="${auth.isAuthenticated() ? 'bg-success' : 'bg-danger'}" 
+                                                          th:text="${auth.isAuthenticated() ? 'Có' : 'Không'}">Authenticated</span>
+                                                </p>
+                                                <p><strong>Thông tin chi tiết:</strong> <span th:text="${auth.details}">Details</span></p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p><strong>Quyền hạn:</strong></p>
+                                                <ul class="list-unstyled">
+                                                    <li th:each="authority : ${auth.authorities}" class="mb-1">
+                                                        <span class="badge bg-info" th:text="${authority.authority}">Authority</span>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Debug Information -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-bug text-secondary"></i> Thông tin Debug
+                                </h5>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <p><strong>Authentication Object:</strong></p>
+                                                <pre class="bg-light p-2 rounded" th:text="${auth}">Authentication object</pre>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p><strong>Current User Object:</strong></p>
+                                                <pre class="bg-light p-2 rounded" th:text="${currentUser}">Current user object</pre>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <button class="btn btn-primary me-2" onclick="refreshPage()">
+                                    <i class="fas fa-sync-alt"></i> Làm mới
+                                </button>
+                                <button class="btn btn-info me-2" onclick="showSessionInfo()">
+                                    <i class="fas fa-info-circle"></i> Thông tin Session
+                                </button>
+                                <button class="btn btn-warning" onclick="testPermissions()">
+                                    <i class="fas fa-key"></i> Test Quyền hạn
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+    
+    <script>
+        function refreshPage() {
+            location.reload();
+        }
+
+        function showSessionInfo() {
+            // Get session info from server
+            fetch('/admin/test-auth/session-info')
+                .then(response => response.json())
+                .then(data => {
+                    alert('Session Info:\n' + JSON.stringify(data, null, 2));
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Không thể lấy thông tin session');
+                });
+        }
+
+        function testPermissions() {
+            // Test different permissions
+            const permissions = [
+                '/admin/accounts',
+                '/admin/courses', 
+                '/admin/lessons',
+                '/admin/students',
+                '/admin/managers'
+            ];
+
+            let results = 'Test Quyền hạn:\n\n';
+            
+            permissions.forEach(permission => {
+                fetch(permission, { method: 'HEAD' })
+                    .then(response => {
+                        results += `${permission}: ${response.ok ? '✅ Có quyền' : '❌ Không có quyền'}\n`;
+                    })
+                    .catch(error => {
+                        results += `${permission}: ❌ Lỗi - ${error.message}\n`;
+                    })
+                    .finally(() => {
+                        if (permissions.indexOf(permission) === permissions.length - 1) {
+                            setTimeout(() => alert(results), 1000);
+                        }
+                    });
+            });
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(refreshPage, 30000);
+    </script>
+</body>
+</html> 

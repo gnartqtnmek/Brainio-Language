@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Dashboard - Brainio</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard-card {
+            transition: all 0.3s ease;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-card.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .stat-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card.info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .quick-action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            padding: 1rem 1.5rem;
+            margin: 0.5rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .system-health-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        
+        .health-healthy { background-color: #28a745; }
+        .health-warning { background-color: #ffc107; }
+        .health-critical { background-color: #dc3545; }
+        
+        .metric-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+        }
+        
+        .progress-custom {
+            height: 25px;
+            border-radius: 15px;
+            background-color: #f8f9fa;
+        }
+        
+        .progress-custom .progress-bar {
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .activity-item {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        .activity-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1rem 0;
+        }
+        
+        @media (max-width: 768px) {
+            .stat-card {
+                margin-bottom: 1rem;
+            }
+            
+            .quick-action-btn {
+                display: block;
+                width: 100%;
+                margin: 0.5rem 0;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="/image/mascot.png" alt="Brainio Dragon" class="me-2" style="width: 30px; height: 30px;">
+                Brainio
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/accounts">Quản lý tài khoản</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/manage-courses">Quản lý khóa học</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/lessons">Quản lý bài học</a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i>
+                            <span th:text="${currentUser.firstName}">Admin</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/profile">Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid mt-4">
+        <!-- Header Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card dashboard-card" style="background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%); color: white; border-radius: 20px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center">
+                                <img src="/image/mascot.png" alt="Brainio Dragon" style="width: 60px; height: 60px; margin-right: 20px; filter: drop-shadow(0 4px 12px rgba(255, 255, 255, 0.3));">
+                                <div>
+                                    <h2><i class="fas fa-server"></i> System Dashboard</h2>
+                                    <p class="mb-0 opacity-75">Quản lý toàn bộ hệ thống Brainio</p>
+                                    <small>Chào mừng, <span th:text="${currentUser.firstName}">Admin</span>!</small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <h4 id="currentTime">--:--:--</h4>
+                                <small>Server Time</small>
+                                <div class="mt-2">
+                                    <span class="badge bg-light text-dark" id="systemStatus">Online</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-header bg-transparent border-0">
+                        <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <a href="/admin/accounts" class="quick-action-btn">
+                            <i class="fas fa-users fa-2x mb-2"></i><br>
+                            Quản lý tài khoản
+                        </a>
+                        <a href="/admin/manage-courses" class="quick-action-btn">
+                            <i class="fas fa-graduation-cap fa-2x mb-2"></i><br>
+                            Quản lý khóa học
+                        </a>
+                        <a href="/admin/lessons" class="quick-action-btn">
+                            <i class="fas fa-book fa-2x mb-2"></i><br>
+                            Quản lý bài học
+                        </a>
+                        <a href="/admin/settings" class="quick-action-btn">
+                            <i class="fas fa-cog fa-2x mb-2"></i><br>
+                            Cài đặt hệ thống
+                        </a>
+                        <a href="/admin/security" class="quick-action-btn">
+                            <i class="fas fa-shield-alt fa-2x mb-2"></i><br>
+                            Bảo mật
+                        </a>
+                        <a href="/admin/logs" class="quick-action-btn">
+                            <i class="fas fa-file-alt fa-2x mb-2"></i><br>
+                            Nhật ký hệ thống
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h3 class="mb-0" th:text="${totalUsers}">0</h3>
+                            <p class="mb-0">Tổng người dùng</p>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card success">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h3 class="mb-0" th:text="${activeCourses}">0</h3>
+                            <p class="mb-0">Khóa học hoạt động</p>
+                        </div>
+                        <i class="fas fa-graduation-cap fa-3x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card info">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h3 class="mb-0" th:text="${totalLessons}">0</h3>
+                            <p class="mb-0">Bài học đã tạo</p>
+                        </div>
+                        <i class="fas fa-book fa-3x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="stat-card warning">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <h3 class="mb-0" th:text="${totalAlerts}">0</h3>
+                            <p class="mb-0">Cảnh báo hệ thống</p>
+                        </div>
+                        <i class="fas fa-exclamation-triangle fa-3x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row mb-4">
+            <div class="col-lg-8 mb-4">
+                <div class="card dashboard-card">
+                    <div class="card-header bg-transparent border-0">
+                        <h5 class="mb-0"><i class="fas fa-chart-line"></i> User Activity Trends</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="userActivityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mb-4">
+                <div class="card dashboard-card">
+                    <div class="card-header bg-transparent border-0">
+                        <h5 class="mb-0"><i class="fas fa-chart-pie"></i> User Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="userDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Metrics -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-header bg-transparent border-0">
+                        <h5 class="mb-0"><i class="fas fa-tachometer-alt"></i> System Performance Metrics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <div class="metric-card">
+                                    <h6><i class="fas fa-microchip"></i> CPU Usage</h6>
+                                    <div class="progress progress-custom">
+                                        <div class="progress-bar bg-success" id="cpuUsage" style="width: 0%">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="metric-card">
+                                    <h6><i class="fas fa-memory"></i> Memory Usage</h6>
+                                    <div class="progress progress-custom">
+                                        <div class="progress-bar bg-info" id="memoryUsage" style="width: 0%">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="metric-card">
+                                    <h6><i class="fas fa-hdd"></i> Disk Usage</h6>
+                                    <div class="progress progress-custom">
+                                        <div class="progress-bar bg-warning" id="diskUsage" style="width: 0%">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="metric-card">
+                                    <h6><i class="fas fa-network-wired"></i> Network</h6>
+                                    <div class="progress progress-custom">
+                                        <div class="progress-bar bg-primary" id="networkUsage" style="width: 0%">0%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card dashboard-card">
+                    <div class="card-header bg-transparent border-0">
+                        <h5 class="mb-0"><i class="fas fa-info-circle"></i> System Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Technical Details</h6>
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>Java Version:</strong></td>
+                                        <td id="javaVersion">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Spring Boot:</strong></td>
+                                        <td id="springVersion">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Database:</strong></td>
+                                        <td id="databaseInfo">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Uptime:</strong></td>
+                                        <td id="uptime">--</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Application Details</h6>
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>App Version:</strong></td>
+                                        <td id="appVersion">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Build Date:</strong></td>
+                                        <td id="buildDate">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Environment:</strong></td>
+                                        <td id="environment">--</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Last Restart:</strong></td>
+                                        <td id="lastRestart">--</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card dashboard-card">
+                    <div class="card-header bg-transparent border-0">
+                        <h5 class="mb-0"><i class="fas fa-heartbeat"></i> System Health Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <span class="system-health-indicator health-healthy" id="dbStatusIndicator"></span>
+                                    <div>
+                                        <h6 class="mb-0">Database</h6>
+                                        <small class="text-muted">PostgreSQL</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <span class="system-health-indicator health-healthy" id="webStatusIndicator"></span>
+                                    <div>
+                                        <h6 class="mb-0">Web Server</h6>
+                                        <small class="text-muted">Tomcat</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Statistics from Backend -->
+        <div class="row mb-4">
+            <div class="col-lg-6 mb-4">
+                <div class="card dashboard-card">
+                    <div class="card-header bg-transparent border-0">
+                        <h5 class="mb-0"><i class="fas fa-users"></i> User Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="metric-card">
+                                    <h6><i class="fas fa-user-graduate"></i> Students</h6>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="h4 mb-0" th:text="${activeStudents}">0</span>
+                                        <small class="text-muted">Active</small>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small class="text-muted">Inactive: </small>
+                                        <span th:text="${inactiveStudents}">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="metric-card">
+                                    <h6><i class="fas fa-user-tie"></i> Managers</h6>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="h4 mb-0" th:text="${managers.size()}">0</span>
+                                        <small class="text-muted">Total</small>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small class="text-muted">This week: </small>
+                                        <span th:text="${newStudentsThisWeek}">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card dashboard-card">
+                    <div class="card-header bg-transparent border-0">
+                        <h5 class="mb-0"><i class="fas fa-graduation-cap"></i> Course Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="metric-card">
+                                    <h6><i class="fas fa-book-open"></i> Lessons</h6>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="h4 mb-0" th:text="${activeLessons}">0</span>
+                                        <small class="text-muted">Active</small>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small class="text-muted">Total: </small>
+                                        <span th:text="${totalLessons}">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="metric-card">
+                                    <h6><i class="fas fa-exclamation-triangle"></i> Alerts</h6>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="h4 mb-0 text-warning" th:text="${emptyCoursesAlert}">0</span>
+                                        <small class="text-muted">Empty Courses</small>
+                                    </div>
+                                    <div class="mt-2">
+                                        <small class="text-muted">Total: </small>
+                                        <span th:text="${totalAlerts}">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activities -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card dashboard-card">
+                    <div class="card-header bg-transparent border-0">
+                        <h5 class="mb-0"><i class="fas fa-history"></i> Recent System Activities</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="recentActivities">
+                            <!-- Activities will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="text-center">
+                <p>&copy; 2024 Brainio. Tất cả quyền được bảo lưu.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Charts
+        let userActivityChart, userDistributionChart;
+        
+        // Initialize charts with real data from backend
+        function initializeCharts() {
+            // User Activity Chart
+            const userActivityCtx = document.getElementById('userActivityChart').getContext('2d');
+            const userActivityChart = new Chart(userActivityCtx, {
+                type: 'line',
+                data: {
+                    labels: /*[[${userActivityData.labels}]]*/ ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Active Users',
+                        data: /*[[${userActivityData.activeUsers}]]*/ [65, 75, 80, 90, 85, 95, 100],
+                        borderColor: '#4facfe',
+                        backgroundColor: 'rgba(79, 172, 254, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'New Registrations',
+                        data: /*[[${userActivityData.newRegistrations}]]*/ [25, 30, 35, 38, 30, 45, 50],
+                        borderColor: '#764ba2',
+                        backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'User Activity Trends (Last 7 Days)'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 120
+                        }
+                    }
+                }
+            });
+
+            // User Distribution Chart
+            const userDistributionCtx = document.getElementById('userDistributionChart').getContext('2d');
+            const userDistributionChart = new Chart(userDistributionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Students', 'Managers'],
+                    datasets: [{
+                        data: [
+                            /*[[${userDistributionData.studentPercentage}]]*/ 70,
+                            /*[[${userDistributionData.managerPercentage}]]*/ 30
+                        ],
+                        backgroundColor: [
+                            '#4facfe',
+                            '#764ba2'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        title: {
+                            display: true,
+                            text: 'User Distribution'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Simulate system monitoring data
+        function updateSystemMetrics() {
+            // CPU Usage
+            const cpuUsage = Math.floor(Math.random() * 100);
+            document.getElementById('cpuUsage').style.width = cpuUsage + '%';
+            document.getElementById('cpuUsage').textContent = cpuUsage + '%';
+            document.getElementById('cpuUsage').className = `progress-bar ${cpuUsage > 80 ? 'bg-danger' : cpuUsage > 60 ? 'bg-warning' : 'bg-success'}`;
+
+            // Memory Usage
+            const memoryUsage = Math.floor(Math.random() * 100);
+            document.getElementById('memoryUsage').style.width = memoryUsage + '%';
+            document.getElementById('memoryUsage').textContent = memoryUsage + '%';
+
+            // Disk Usage
+            const diskUsage = Math.floor(Math.random() * 100);
+            document.getElementById('diskUsage').style.width = diskUsage + '%';
+            document.getElementById('diskUsage').textContent = diskUsage + '%';
+
+            // Network Usage
+            const networkUsage = Math.floor(Math.random() * 100);
+            document.getElementById('networkUsage').style.width = networkUsage + '%';
+            document.getElementById('networkUsage').textContent = networkUsage + '%';
+        }
+        setInterval(updateSystemMetrics, 3000);
+        updateSystemMetrics();
+
+        // Load system information
+        function loadSystemInfo() {
+            // Simulate loading system info
+            document.getElementById('javaVersion').textContent = 'Java 17.0.8';
+            document.getElementById('springVersion').textContent = 'Spring Boot 3.2.0';
+            document.getElementById('databaseInfo').textContent = 'PostgreSQL 15.4';
+            document.getElementById('uptime').textContent = '5 days, 12 hours';
+            document.getElementById('appVersion').textContent = '1.0.0';
+            document.getElementById('buildDate').textContent = '2025-08-10';
+            document.getElementById('environment').textContent = 'Production';
+            document.getElementById('lastRestart').textContent = '2025-08-05 10:30:00';
+        }
+
+        // Load recent activities
+        function loadRecentActivities() {
+            const activities = [
+                { time: '10:30 AM', action: 'User login', user: 'john_doe', status: 'success', type: 'auth' },
+                { time: '10:25 AM', action: 'Course created', user: 'admin', status: 'success', type: 'course' },
+                { time: '10:20 AM', action: 'Lesson updated', user: 'teacher', status: 'success', type: 'lesson' },
+                { time: '10:15 AM', action: 'User registration', user: 'new_user', status: 'success', type: 'user' },
+                { time: '10:10 AM', action: 'System backup', user: 'system', status: 'success', type: 'system' },
+                { time: '10:05 AM', action: 'Database maintenance', user: 'system', status: 'warning', type: 'system' }
+            ];
+
+            const container = document.getElementById('recentActivities');
+            container.innerHTML = activities.map(activity => `
+                <div class="activity-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-${getActivityIcon(activity.type)} text-${getStatusColor(activity.status)} me-3"></i>
+                            <div>
+                                <strong>${activity.action}</strong>
+                                <br><small class="text-muted">by ${activity.user}</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted">${activity.time}</small>
+                            <br><span class="badge bg-${getStatusColor(activity.status)}">${activity.status}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function getActivityIcon(type) {
+            const icons = {
+                'auth': 'sign-in-alt',
+                'course': 'graduation-cap',
+                'lesson': 'book',
+                'user': 'user-plus',
+                'system': 'cog'
+            };
+            return icons[type] || 'info-circle';
+        }
+        
+        function getStatusColor(status) {
+            const colors = {
+                'success': 'success',
+                'warning': 'warning',
+                'error': 'danger',
+                'info': 'info'
+            };
+            return colors[status] || 'secondary';
+        }
+
+        // Load dashboard data - No longer needed as data comes from backend
+        // function loadDashboardData() {
+        //     // Data is now loaded from backend via Thymeleaf
+        // }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            loadSystemInfo();
+            loadRecentActivities();
+            // loadDashboardData(); // No longer needed
+        });
+    </script>
+</body>
+</html> 

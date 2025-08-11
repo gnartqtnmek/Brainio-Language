@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAuth2 Test - Brainio</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-google {
+            background-color: #db4437;
+        }
+        .btn-facebook {
+            background-color: #4267B2;
+        }
+        .btn-test {
+            background-color: #28a745;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .status.success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .status.error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .status.info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 OAuth2 Test - Brainio</h1>
+        <p>Kiểm tra và test OAuth2 cho Google và Facebook</p>
+        
+        <div class="status info">
+            <strong>📋 Hướng dẫn:</strong>
+            <ol>
+                <li>Click "Check OAuth2 Status" để kiểm tra cấu hình</li>
+                <li>Nếu OAuth2 đã được cấu hình, test đăng nhập bằng Google hoặc Facebook</li>
+                <li>Nếu có lỗi, kiểm tra console và logs</li>
+            </ol>
+        </div>
+        
+        <div>
+            <button class="btn btn-test" onclick="checkOAuth2Status()">Check OAuth2 Status</button>
+            <button class="btn btn-test" onclick="testOAuth2Endpoints()">Test Endpoints</button>
+        </div>
+        
+        <div id="statusContainer"></div>
+        
+        <div id="oauth2Buttons" style="display: none;">
+            <h3>🚀 Test OAuth2 Login</h3>
+            <a href="/oauth2/authorization/google" class="btn btn-google">Login with Google</a>
+            <a href="/oauth2/authorization/facebook" class="btn btn-facebook">Login with Facebook</a>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+
+    <script>
+        async function checkOAuth2Status() {
+            const statusContainer = document.getElementById('statusContainer');
+            const oauth2Buttons = document.getElementById('oauth2Buttons');
+            
+            statusContainer.innerHTML = '<div class="status info">Checking OAuth2 status...</div>';
+            
+            try {
+                const response = await fetch('/api/oauth2/health');
+                const data = await response.json();
+                
+                let statusHtml = '<div class="status success">';
+                statusHtml += '<h4>✅ OAuth2 Status Check</h4>';
+                statusHtml += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                statusHtml += '</div>';
+                
+                statusContainer.innerHTML = statusHtml;
+                
+                // Show OAuth2 buttons if configured
+                if (data.googleConfigured || data.facebookConfigured) {
+                    oauth2Buttons.style.display = 'block';
+                } else {
+                    oauth2Buttons.style.display = 'none';
+                }
+                
+            } catch (error) {
+                statusContainer.innerHTML = '<div class="status error">❌ Error checking OAuth2 status: ' + error.message + '</div>';
+                console.error('Error:', error);
+            }
+        }
+        
+        async function testOAuth2Endpoints() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<div class="status info">Testing OAuth2 endpoints...</div>';
+            
+            try {
+                const response = await fetch('/api/oauth2/endpoints');
+                const data = await response.json();
+                
+                let resultsHtml = '<div class="status success">';
+                resultsHtml += '<h4>🔗 OAuth2 Endpoints</h4>';
+                resultsHtml += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                resultsHtml += '</div>';
+                
+                results.innerHTML = resultsHtml;
+                
+            } catch (error) {
+                results.innerHTML = '<div class="status error">❌ Error testing endpoints: ' + error.message + '</div>';
+                console.error('Error:', error);
+            }
+        }
+        
+        // Auto-check on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(checkOAuth2Status, 1000);
+        });
+    </script>
+</body>
+</html>
